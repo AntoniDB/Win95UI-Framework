@@ -10,11 +10,11 @@ function counterText(content, max, showZero) {
     return typeof content === 'boolean' || content === '' ? null : content ?? null;
 }
 export const Badge = forwardRef(function Badge(props, ref) {
-    const { variant = 'raised', onDelete, badgeContent, max = 99, showZero = false, dot = false, className, children, ...rest } = props;
+    const { variant = 'raised', onDelete, deleteLabel = 'Remove', badgeContent, max = 99, showZero = false, dot = false, className, children, ...rest } = props;
     // by the presence of the prop, so the children do not become a label when the counter empties
     if ('badgeContent' in props || 'dot' in props) {
         const text = counterText(badgeContent, max, showZero);
         return (_jsxs("span", { ref: ref, className: cx(c.anchor, className), ...rest, children: [children, dot ? _jsx("span", { className: c.dot, "aria-hidden": "true" }) : text !== null && _jsx("span", { className: c.count, children: text })] }));
     }
-    return (_jsxs("span", { ref: ref, className: cx(c.root, variant === 'sunken' && c.sunken, className), ...rest, children: [children, onDelete && (_jsx("button", { type: "button", className: c.delete, "aria-label": "Remove", onClick: onDelete, children: "x" }))] }));
+    return (_jsxs("span", { ref: ref, className: cx(c.root, variant === 'sunken' && c.sunken, className), ...rest, children: [children, onDelete && (_jsx("button", { type: "button", className: c.delete, "aria-label": deleteLabel, onClick: onDelete, children: "x" }))] }));
 });

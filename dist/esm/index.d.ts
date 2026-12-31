@@ -36,3 +36,7 @@ export * from './components/Rating/index.js';
 export * from './components/Pagination/index.js';
 export * from './components/Timeline/index.js';
 export * from './components/ImageList/index.js';
+export * from './components/NumberField/index.js';
+export * from './components/Transition/index.js';
+export * from './components/TransferList/index.js';
+export * from './components/Autocomplete/index.js';

@@ -39,5 +39,9 @@ export * from './components/Rating';
 export * from './components/Pagination';
 export * from './components/Timeline';
 export * from './components/ImageList';
+export * from './components/NumberField';
+export * from './components/Transition';
+export * from './components/TransferList';
+export * from './components/Autocomplete';
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.

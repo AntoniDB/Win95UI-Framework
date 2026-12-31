@@ -38,5 +38,9 @@ export * from './components/Rating/index.js';
 export * from './components/Pagination/index.js';
 export * from './components/Timeline/index.js';
 export * from './components/ImageList/index.js';
+export * from './components/NumberField/index.js';
+export * from './components/Transition/index.js';
+export * from './components/TransferList/index.js';
+export * from './components/Autocomplete/index.js';
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.

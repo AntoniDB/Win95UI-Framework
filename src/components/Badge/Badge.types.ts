@@ -5,6 +5,8 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: 'raised' | 'sunken';
   /** adds a button to remove the label; not used with `badgeContent` or `dot` */
   onDelete?: () => void;
+  /** name of that button (default `Remove`) */
+  deleteLabel?: string;
   /**
    * Counter on the corner of the children (an icon, a button). Passing the prop
    * is enough to turn the badge into a counter: without a value, only the

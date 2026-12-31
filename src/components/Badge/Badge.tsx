@@ -14,6 +14,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(prop
   const {
     variant = 'raised',
     onDelete,
+    deleteLabel = 'Remove',
     badgeContent,
     max = 99,
     showZero = false,
@@ -38,7 +39,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(prop
     <span ref={ref} className={cx(c.root, variant === 'sunken' && c.sunken, className)} {...rest}>
       {children}
       {onDelete && (
-        <button type="button" className={c.delete} aria-label="Remove" onClick={onDelete}>
+        <button type="button" className={c.delete} aria-label={deleteLabel} onClick={onDelete}>
           x
         </button>
       )}
