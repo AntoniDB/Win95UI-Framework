@@ -10,6 +10,7 @@ const DiagramCanvas_styles_1 = require("./DiagramCanvas.styles");
 const geometry_1 = require("./geometry");
 const measure_1 = require("./measure");
 const parts_1 = require("./parts");
+const router_1 = require("./router");
 const MINIMAP = { width: 160, height: 110 };
 const KEY_STEP = 10;
 const ARROWS = {
@@ -77,14 +78,24 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
         }
         return map;
     }, [nodes, measure, sizes, moving]);
-    const lines = (0, react_1.useMemo)(() => edges.flatMap((edge) => {
-        const from = placed.get(edge.from);
-        const to = placed.get(edge.to);
-        if (!from || !to)
-            return [];
-        const r = (0, geometry_1.route)(from.rect, (0, geometry_1.rowCenter)(from.node, from.rect.y, edge.fromRow), to.rect, (0, geometry_1.rowCenter)(to.node, to.rect.y, edge.toRow));
-        return [{ edge, ...r }];
-    }), [edges, placed]);
+    const [router] = (0, react_1.useState)(router_1.createRouter);
+    const isMoving = moving !== null;
+    const lines = (0, react_1.useMemo)(() => {
+        const drawn = edges.filter((edge) => placed.has(edge.from) && placed.has(edge.to));
+        const links = drawn.map((edge) => {
+            const from = placed.get(edge.from);
+            const to = placed.get(edge.to);
+            return {
+                id: edge.id,
+                a: from.rect,
+                ay: (0, geometry_1.rowCenter)(from.node, from.rect.y, edge.fromRow),
+                b: to.rect,
+                by: (0, geometry_1.rowCenter)(to.node, to.rect.y, edge.toRow),
+            };
+        });
+        const tables = Array.from(placed.values(), (p) => p.rect);
+        return router(links, tables, isMoving).map((r, i) => ({ edge: drawn[i], ...r }));
+    }, [edges, placed, router, isMoving]);
     const bounds = (0, react_1.useMemo)(() => (0, geometry_1.boundsOf)(Array.from(placed.values(), (p) => p.rect), lines.flatMap((l) => l.points)), [placed, lines]);
     const visible = {
         x: pan.x - viewport.width / 2 / zoom,
@@ -233,7 +244,7 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
             }
         },
     }));
-    return ((0, jsx_runtime_1.jsxs)("div", { ref: rootRef, role: "group", "aria-label": "Diagram", className: (0, utils_1.cx)(DiagramCanvas_styles_1.diagramClasses.root, className), ...rest, children: [(0, jsx_runtime_1.jsx)("svg", { className: DiagramCanvas_styles_1.diagramClasses.canvas, onPointerDown: panFrom, children: (0, jsx_runtime_1.jsxs)("g", { ref: contentRef, transform: `translate(${viewport.width / 2} ${viewport.height / 2}) scale(${zoom}) translate(${-pan.x} ${-pan.y})`, children: [lines.map(({ edge, points, fromSide, toSide }) => ((0, jsx_runtime_1.jsx)(parts_1.EdgeView, { path: points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '), fromX: points[0].x + fromSide * 10, fromY: points[0].y, toX: points[3].x + toSide * 10, toY: points[3].y, labelX: points[1].x, labelY: (points[1].y + points[2].y) / 2, label: edge.label, highlighted: selected !== null && (edge.from === selected || edge.to === selected), theme: theme }, edge.id))), Array.from(placed.values(), ({ node, rect }) => ((0, jsx_runtime_1.jsx)(parts_1.NodeView, { node: node, ...rect, selected: selected === node.id, theme: theme, handlers: handlers }, node.id)))] }) }), showMinimap && ((0, jsx_runtime_1.jsx)(Minimap, { bounds: bounds, rects: Array.from(placed.values(), (p) => ({ id: p.node.id, ...p.rect })), selected: selected, visible: visible, colors: theme.colors, onPan: (point) => setView({ zoom: view.current.zoom, pan: point }) }))] }));
+    return ((0, jsx_runtime_1.jsxs)("div", { ref: rootRef, role: "group", "aria-label": "Diagram", className: (0, utils_1.cx)(DiagramCanvas_styles_1.diagramClasses.root, className), ...rest, children: [(0, jsx_runtime_1.jsx)("svg", { className: DiagramCanvas_styles_1.diagramClasses.canvas, onPointerDown: panFrom, children: (0, jsx_runtime_1.jsxs)("g", { ref: contentRef, transform: `translate(${viewport.width / 2} ${viewport.height / 2}) scale(${zoom}) translate(${-pan.x} ${-pan.y})`, children: [lines.map(({ edge, points, fromSide, toSide }) => ((0, jsx_runtime_1.jsx)(parts_1.EdgeView, { path: points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '), fromX: points[0].x + fromSide * 10, fromY: points[0].y, toX: points[points.length - 1].x + toSide * 10, toY: points[points.length - 1].y, labelX: (0, geometry_1.labelPoint)(points).x, labelY: (0, geometry_1.labelPoint)(points).y, label: edge.label, highlighted: selected !== null && (edge.from === selected || edge.to === selected), theme: theme }, edge.id))), Array.from(placed.values(), ({ node, rect }) => ((0, jsx_runtime_1.jsx)(parts_1.NodeView, { node: node, ...rect, selected: selected === node.id, theme: theme, handlers: handlers }, node.id)))] }) }), showMinimap && ((0, jsx_runtime_1.jsx)(Minimap, { bounds: bounds, rects: Array.from(placed.values(), (p) => ({ id: p.node.id, ...p.rect })), selected: selected, visible: visible, colors: theme.colors, onPan: (point) => setView({ zoom: view.current.zoom, pan: point }) }))] }));
 });
 function Minimap({ bounds, rects, selected, visible, colors, onPan, }) {
     const scale = Math.min((MINIMAP.width - 12) / bounds.width, (MINIMAP.height - 12) / bounds.height, 0.2);

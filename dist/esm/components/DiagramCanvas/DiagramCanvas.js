@@ -4,9 +4,10 @@ import { cx } from '../../utils.js';
 import { useTheme } from '../../theme/index.js';
 import { startPointerDrag } from '../../internal/pointerDrag.js';
 import { diagramClasses as c } from './DiagramCanvas.styles.js';
-import { boundsOf, fit, nodeSize, route, rowCenter, zoomAt } from './geometry.js';
+import { boundsOf, fit, labelPoint, nodeSize, rowCenter, zoomAt } from './geometry.js';
 import { createMeasure } from './measure.js';
 import { EdgeView, NodeView } from './parts.js';
+import { createRouter } from './router.js';
 const MINIMAP = { width: 160, height: 110 };
 const KEY_STEP = 10;
 const ARROWS = {
@@ -74,14 +75,24 @@ export const DiagramCanvas = forwardRef(function DiagramCanvas({ nodes, edges, o
         }
         return map;
     }, [nodes, measure, sizes, moving]);
-    const lines = useMemo(() => edges.flatMap((edge) => {
-        const from = placed.get(edge.from);
-        const to = placed.get(edge.to);
-        if (!from || !to)
-            return [];
-        const r = route(from.rect, rowCenter(from.node, from.rect.y, edge.fromRow), to.rect, rowCenter(to.node, to.rect.y, edge.toRow));
-        return [{ edge, ...r }];
-    }), [edges, placed]);
+    const [router] = useState(createRouter);
+    const isMoving = moving !== null;
+    const lines = useMemo(() => {
+        const drawn = edges.filter((edge) => placed.has(edge.from) && placed.has(edge.to));
+        const links = drawn.map((edge) => {
+            const from = placed.get(edge.from);
+            const to = placed.get(edge.to);
+            return {
+                id: edge.id,
+                a: from.rect,
+                ay: rowCenter(from.node, from.rect.y, edge.fromRow),
+                b: to.rect,
+                by: rowCenter(to.node, to.rect.y, edge.toRow),
+            };
+        });
+        const tables = Array.from(placed.values(), (p) => p.rect);
+        return router(links, tables, isMoving).map((r, i) => ({ edge: drawn[i], ...r }));
+    }, [edges, placed, router, isMoving]);
     const bounds = useMemo(() => boundsOf(Array.from(placed.values(), (p) => p.rect), lines.flatMap((l) => l.points)), [placed, lines]);
     const visible = {
         x: pan.x - viewport.width / 2 / zoom,
@@ -230,7 +241,7 @@ export const DiagramCanvas = forwardRef(function DiagramCanvas({ nodes, edges, o
             }
         },
     }));
-    return (_jsxs("div", { ref: rootRef, role: "group", "aria-label": "Diagram", className: cx(c.root, className), ...rest, children: [_jsx("svg", { className: c.canvas, onPointerDown: panFrom, children: _jsxs("g", { ref: contentRef, transform: `translate(${viewport.width / 2} ${viewport.height / 2}) scale(${zoom}) translate(${-pan.x} ${-pan.y})`, children: [lines.map(({ edge, points, fromSide, toSide }) => (_jsx(EdgeView, { path: points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '), fromX: points[0].x + fromSide * 10, fromY: points[0].y, toX: points[3].x + toSide * 10, toY: points[3].y, labelX: points[1].x, labelY: (points[1].y + points[2].y) / 2, label: edge.label, highlighted: selected !== null && (edge.from === selected || edge.to === selected), theme: theme }, edge.id))), Array.from(placed.values(), ({ node, rect }) => (_jsx(NodeView, { node: node, ...rect, selected: selected === node.id, theme: theme, handlers: handlers }, node.id)))] }) }), showMinimap && (_jsx(Minimap, { bounds: bounds, rects: Array.from(placed.values(), (p) => ({ id: p.node.id, ...p.rect })), selected: selected, visible: visible, colors: theme.colors, onPan: (point) => setView({ zoom: view.current.zoom, pan: point }) }))] }));
+    return (_jsxs("div", { ref: rootRef, role: "group", "aria-label": "Diagram", className: cx(c.root, className), ...rest, children: [_jsx("svg", { className: c.canvas, onPointerDown: panFrom, children: _jsxs("g", { ref: contentRef, transform: `translate(${viewport.width / 2} ${viewport.height / 2}) scale(${zoom}) translate(${-pan.x} ${-pan.y})`, children: [lines.map(({ edge, points, fromSide, toSide }) => (_jsx(EdgeView, { path: points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '), fromX: points[0].x + fromSide * 10, fromY: points[0].y, toX: points[points.length - 1].x + toSide * 10, toY: points[points.length - 1].y, labelX: labelPoint(points).x, labelY: labelPoint(points).y, label: edge.label, highlighted: selected !== null && (edge.from === selected || edge.to === selected), theme: theme }, edge.id))), Array.from(placed.values(), ({ node, rect }) => (_jsx(NodeView, { node: node, ...rect, selected: selected === node.id, theme: theme, handlers: handlers }, node.id)))] }) }), showMinimap && (_jsx(Minimap, { bounds: bounds, rects: Array.from(placed.values(), (p) => ({ id: p.node.id, ...p.rect })), selected: selected, visible: visible, colors: theme.colors, onPan: (point) => setView({ zoom: view.current.zoom, pan: point }) }))] }));
 });
 function Minimap({ bounds, rects, selected, visible, colors, onPan, }) {
     const scale = Math.min((MINIMAP.width - 12) / bounds.width, (MINIMAP.height - 12) / bounds.height, 0.2);

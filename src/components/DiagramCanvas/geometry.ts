@@ -9,7 +9,7 @@ export const ICON_WIDTH = 20;
 const TYPE_GAP = 16;
 const MIN_WIDTH = 120;
 /** straight stretch between a table and the first turn of a line */
-const STUB = 22;
+export const STUB = 22;
 export const MIN_ZOOM = 0.05;
 export const MAX_ZOOM = 4;
 
@@ -76,8 +76,19 @@ export function route(a: Rect, ay: number, b: Rect, by: number): Route {
   };
 }
 
+/** Where the label of a line goes: the middle of its longest vertical stretch, or else of the line. */
+export function labelPoint(points: DiagramPoint[]): DiagramPoint {
+  let best = { length: -1, x: 0, y: 0 };
+  for (let i = 1; i < points.length; i++) {
+    const [p, q] = [points[i - 1], points[i]];
+    const length = p.x === q.x ? Math.abs(p.y - q.y) : 0;
+    if (length > best.length) best = { length, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+  }
+  return { x: best.x, y: best.y };
+}
+
 export function boundsOf(rects: Rect[], points: DiagramPoint[] = []): Rect | null {
-  if (!rects.length) return null;
+  if (!rects.length && !points.length) return null;
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const r of [...rects, ...points.map((p) => ({ ...p, width: 0, height: 0 }))]) {
     left = Math.min(left, r.x);
