@@ -1,9 +1,10 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.clampZoom = exports.MAX_ZOOM = exports.MIN_ZOOM = exports.ICON_WIDTH = exports.FRAME = exports.ROW_HEIGHT = exports.TITLE_HEIGHT = void 0;
+exports.clampZoom = exports.MAX_ZOOM = exports.MIN_ZOOM = exports.STUB = exports.ICON_WIDTH = exports.FRAME = exports.ROW_HEIGHT = exports.TITLE_HEIGHT = void 0;
 exports.nodeSize = nodeSize;
 exports.rowCenter = rowCenter;
 exports.route = route;
+exports.labelPoint = labelPoint;
 exports.boundsOf = boundsOf;
 exports.fit = fit;
 exports.zoomAt = zoomAt;
@@ -15,7 +16,7 @@ exports.ICON_WIDTH = 20;
 const TYPE_GAP = 16;
 const MIN_WIDTH = 120;
 /** straight stretch between a table and the first turn of a line */
-const STUB = 22;
+exports.STUB = 22;
 exports.MIN_ZOOM = 0.05;
 exports.MAX_ZOOM = 4;
 function nodeSize(node, measure) {
@@ -43,18 +44,18 @@ function route(a, ay, b, by) {
     let fromSide;
     let toSide;
     let turn;
-    if (b.x - aRight >= STUB * 2) {
+    if (b.x - aRight >= exports.STUB * 2) {
         [fromSide, toSide, turn] = [1, -1, (aRight + b.x) / 2];
     }
-    else if (a.x - bRight >= STUB * 2) {
+    else if (a.x - bRight >= exports.STUB * 2) {
         [fromSide, toSide, turn] = [-1, 1, (a.x + bRight) / 2];
     }
     else if (Math.abs(aRight - bRight) <= Math.abs(a.x - b.x)) {
         // one above the other (or the same table): go around by the side where they are most aligned
-        [fromSide, toSide, turn] = [1, 1, Math.max(aRight, bRight) + STUB];
+        [fromSide, toSide, turn] = [1, 1, Math.max(aRight, bRight) + exports.STUB];
     }
     else {
-        [fromSide, toSide, turn] = [-1, -1, Math.min(a.x, b.x) - STUB];
+        [fromSide, toSide, turn] = [-1, -1, Math.min(a.x, b.x) - exports.STUB];
     }
     return {
         fromSide,
@@ -67,8 +68,19 @@ function route(a, ay, b, by) {
         ],
     };
 }
+/** Where the label of a line goes: the middle of its longest vertical stretch, or else of the line. */
+function labelPoint(points) {
+    let best = { length: -1, x: 0, y: 0 };
+    for (let i = 1; i < points.length; i++) {
+        const [p, q] = [points[i - 1], points[i]];
+        const length = p.x === q.x ? Math.abs(p.y - q.y) : 0;
+        if (length > best.length)
+            best = { length, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    }
+    return { x: best.x, y: best.y };
+}
 function boundsOf(rects, points = []) {
-    if (!rects.length)
+    if (!rects.length && !points.length)
         return null;
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const r of [...rects, ...points.map((p) => ({ ...p, width: 0, height: 0 }))]) {

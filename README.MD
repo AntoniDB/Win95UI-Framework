@@ -219,9 +219,10 @@ import { layoutDiagram } from 'win95ui';
 setNodes(layoutDiagram(nodes, edges)); // copies of the nodes, with x and y
 ```
 
-It moves every table: referenced ones to the left, the ones that reference them to the right. With a custom theme, pass `{ theme: useTheme() }`, since its font decides the size of the tables. Lines do not go around other tables.
+It moves every table: referenced ones to the left, the ones that reference them to the right. With a custom theme, pass `{ theme: useTheme() }`, since its font decides the size of the tables.
 
 - `from` is the side of the foreign key (∞) and `to` the referenced table (1).
+- Lines go around the tables in their way, and lines of different relationships are drawn apart. The ones that reach the same row share their way.
 - Drag the background or use the wheel to pan; Ctrl+wheel or pinch to zoom.
 - `onNodeMove` is called when the node is dropped. When you update `nodes`, keep the objects that did not change.
 - `zoom`, `pan` and `selectedId` can be controlled, with `onZoomChange`, `onPanChange` and `onSelect`.
