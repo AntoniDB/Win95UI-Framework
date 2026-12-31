@@ -1,0 +1,41 @@
+.w95-transfer { display: flex; gap: 8px; align-items: stretch; color: var(--w95-black); }
+.w95-transfer__pane { flex: 1 1 0; min-width: 100px; display: flex; flex-direction: column; gap: 3px; }
+.w95-transfer__list {
+  position: relative; list-style: none; margin: 0; padding: 2px; overflow: auto;
+  background: var(--w95-white);
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-shadow),
+    inset -2px -2px 0 var(--w95-button-light),
+    inset 2px 2px 0 var(--w95-inset);
+}
+.w95-transfer__list:focus { outline: none; }
+.w95-transfer__item {
+  display: flex; align-items: center; gap: 6px; padding: 2px 4px;
+  cursor: default; user-select: none; white-space: nowrap;
+}
+.w95-transfer__item--selected { background: var(--w95-highlight); color: var(--w95-highlight-text); }
+.w95-transfer__item--disabled { color: var(--w95-gray); }
+.w95-transfer__list:focus-visible .w95-transfer__item--active { outline: 1px dotted var(--w95-gray); outline-offset: -1px; }
+.w95-transfer__icon { width: 16px; display: inline-flex; justify-content: center; }
+.w95-transfer__buttons { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.w95-transfer__button {
+  width: 32px; height: 23px; padding: 0; border: 0;
+  background: var(--w95-silver); color: var(--w95-black); cursor: default;
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-dark-shadow),
+    inset 1px 1px 0 var(--w95-button-highlight),
+    inset -2px -2px 0 var(--w95-button-shadow),
+    inset 2px 2px 0 var(--w95-button-light);
+}
+.w95-transfer__button:active:not(:disabled):not([aria-disabled="true"]) {
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-dark-shadow),
+    inset -2px -2px 0 var(--w95-button-light),
+    inset 2px 2px 0 var(--w95-button-shadow);
+}
+.w95-transfer__button:disabled, .w95-transfer__button[aria-disabled="true"] {
+  color: var(--w95-gray); text-shadow: 1px 1px 0 var(--w95-button-highlight);
+}
+.w95-transfer__button.w95-focusable:focus-visible { outline-offset: -4px; }

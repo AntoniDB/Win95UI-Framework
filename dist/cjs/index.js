@@ -56,5 +56,9 @@ __exportStar(require("./components/Rating"), exports);
 __exportStar(require("./components/Pagination"), exports);
 __exportStar(require("./components/Timeline"), exports);
 __exportStar(require("./components/ImageList"), exports);
+__exportStar(require("./components/NumberField"), exports);
+__exportStar(require("./components/Transition"), exports);
+__exportStar(require("./components/TransferList"), exports);
+__exportStar(require("./components/Autocomplete"), exports);
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.

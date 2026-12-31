@@ -1,12 +1,11 @@
-import { forwardRef, useContext, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Menu } from '../Menu';
 import { cx } from '../../utils';
-import { PortalContext } from '../../internal/PortalContext';
 import { useDismiss } from '../../internal/useDismiss';
 import { useIsoLayoutEffect } from '../../internal/useIsoLayoutEffect';
 import { useMergedRef } from '../../internal/useMergedRef';
 import { useModalFocus } from '../../internal/useModalFocus';
+import { usePortal } from '../../internal/usePortal';
 import { contextMenuClasses as c } from './ContextMenu.styles';
 import type { ContextMenuProps } from './ContextMenu.types';
 
@@ -20,9 +19,8 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   { open, x, y, items, onSelect, onClose, className, style, ...rest },
   ref
 ) {
-  const themeRoot = useContext(PortalContext);
-  const host = themeRoot === undefined && typeof document !== 'undefined' ? document.body : themeRoot;
-  const visible = open && !!host;
+  const portal = usePortal();
+  const visible = open && !!portal;
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const setRoot = useMergedRef(ref, rootRef);
@@ -54,9 +52,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     return () => window.removeEventListener('resize', close);
   }, [visible]);
 
-  if (!visible || !host) return null;
+  if (!visible || !portal) return null;
 
-  const menu = (
+  return portal(
     <div
       ref={setRoot}
       className={cx(c.root, box.tall && c.tall, className)}
@@ -80,5 +78,4 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       />
     </div>
   );
-  return createPortal(themeRoot === undefined ? <div className="w95-root">{menu}</div> : menu, host);
 });

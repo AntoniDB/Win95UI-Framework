@@ -36,3 +36,7 @@ export * from './components/Rating';
 export * from './components/Pagination';
 export * from './components/Timeline';
 export * from './components/ImageList';
+export * from './components/NumberField';
+export * from './components/Transition';
+export * from './components/TransferList';
+export * from './components/Autocomplete';

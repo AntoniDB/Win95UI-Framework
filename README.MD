@@ -245,6 +245,80 @@ It moves every table: referenced ones to the left, the ones that reference them 
 >
 ```
 
+### Choose by typing: Autocomplete
+
+```jsx
+<Autocomplete
+  label="Table"
+  options={tables}
+  getOptionLabel={(t) => t.name} // not needed if the options are texts
+  getOptionKey={(t) => t.id} // needed if two options can have the same text
+  value={table}
+  onChange={setTable}
+/>
+```
+
+- `multiple`: `value` is a list, shown as labels. Backspace removes the last one.
+- `freeText`: also accepts texts that are not an option; they arrive as a string.
+- Deleting the text clears the value: `null`.
+- Upper case and accents do not matter when filtering. For something else, pass `filter={(option, text) => ...}`.
+
+To search on the server, load the options in `onSearch`. It is called when the typing pauses, and with `''` when the list opens. Answers can arrive out of order, so discard the old ones:
+
+```jsx
+const [options, setOptions] = useState([]);
+const [loading, setLoading] = useState(false);
+const last = useRef(0);
+
+const search = async (text) => {
+  const id = ++last.current;
+  setLoading(true);
+  const found = await api.findTables(text);
+  if (id !== last.current) return; // there is a newer search
+  setOptions(found);
+  setLoading(false);
+};
+
+<Autocomplete options={options} loading={loading} onSearch={search} value={table} onChange={setTable} />;
+```
+
+### Numbers: NumberField
+
+```jsx
+<NumberField label="Rows" value={rows} onChange={setRows} min={1} max={1000} step={10} />
+<NumberField label="Price" value={price} onChange={setPrice} precision={2} />
+```
+
+- `onChange` is called on Enter, on leaving the field and with the arrows, not on every key. An empty field is `null`, and Escape discards what was typed.
+- The decimals can be typed with a comma or a point: `1,5` and `1.5` are the same number, so `1,234` is 1.234. With both, as in `1,234.50`, the first one separates thousands.
+- Values are JavaScript numbers. For a `BIGINT` or a `DECIMAL` with more than 15 digits, use `TextField`.
+
+### Two lists: TransferList
+
+```jsx
+<TransferList
+  items={columns.map((c) => ({ id: c.name, label: c.name }))}
+  value={visible} // ids of the list on the right, in order
+  onChange={setVisible}
+  searchable
+  sortable
+/>
+```
+
+Ctrl and Shift select several items; double click or Enter moves them.
+
+### Show and hide: Transition
+
+```jsx
+<Transition in={isOpen} type="collapse">
+  <Details />
+</Transition>
+```
+
+- `type`: `fade`, `slide` (with `direction`), `collapse` or `zoom`.
+- While hidden, the children stay in the page and, except with `collapse`, keep their room. `unmountOnExit` takes them out.
+- It does not move if the user prefers reduced motion.
+
 ### Pages: Pagination
 
 ```jsx
@@ -330,16 +404,16 @@ Texts of the new components are in English; translate them with `labels`.
 - `TreeView`: `onContextMenu` now receives `(id, event)` instead of the native event, and children keep their expanded state when their parent is collapsed.
 - `StartMenu`: closes on an outside click. If a button of your own toggles it, pass its ref as `anchorRef`; the Start button of `Taskbar` needs nothing.
 
-## Components (37)
+## Components (41)
 
 | Category | Components |
 |----------|-----------|
-| **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, Rating, CodeEditor |
+| **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, Rating, NumberField, Autocomplete, TransferList, CodeEditor |
 | **Layout** | Window, SplitPane, Tabs, GroupBox, Toolbar, StatusBar, Taskbar |
 | **Navigation** | Menu, MenuBar, ContextMenu, StartMenu, TreeView, Pagination |
 | **Data** | ListView, DataGrid, VirtualDataGrid, DiagramCanvas, LogConsole, Timeline, ImageList |
 | **Feedback** | Dialog, MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor, Skeleton |
-| **Display** | Icon |
+| **Display** | Icon, Transition |
 
 ## License
 
