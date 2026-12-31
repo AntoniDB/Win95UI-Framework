@@ -33,5 +33,10 @@ export * from './components/Toolbar/index.js';
 export * from './components/LogConsole/index.js';
 export * from './components/ContextMenu/index.js';
 export * from './components/DiagramCanvas/index.js';
+export * from './components/Skeleton/index.js';
+export * from './components/Rating/index.js';
+export * from './components/Pagination/index.js';
+export * from './components/Timeline/index.js';
+export * from './components/ImageList/index.js';
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.

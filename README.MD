@@ -245,6 +245,75 @@ It moves every table: referenced ones to the left, the ones that reference them 
 >
 ```
 
+### Pages: Pagination
+
+```jsx
+<Pagination
+  total={1250} // or count={25}, if you only know the number of pages
+  page={page}
+  onPageChange={setPage}
+  pageSize={pageSize}
+  pageSizeOptions={[25, 50, 100]}
+  onPageSizeChange={setPageSize}
+/>
+```
+
+- If counting the rows is expensive, leave out `total` and `count` and pass `hasNextPage`: it shows *Previous*, the current page and *Next*. To know it, ask the database for one row more than you show.
+- Changing the page size keeps the first row in view, so `onPageSizeChange` can be followed by `onPageChange`.
+- `siblingCount` and `boundaryCount` set how many pages are shown around the current one and at each end.
+
+### Counters: Badge
+
+```jsx
+<Badge badgeContent={unread}><MailIcon /></Badge>
+<Badge dot={hasChanges}><SaveIcon /></Badge>
+```
+
+Without `badgeContent` or `dot` it is a label, as before. Numbers over `max` are shown as `99+`, and `0` is hidden unless you set `showZero`. The dot is only visual: say what it means in the name of the button.
+
+### Stars: Rating
+
+```jsx
+<Rating aria-label="Quality" value={value} onChange={setValue} precision={0.5} />
+<Rating aria-label="Average" value={3.7} readOnly />
+```
+
+Clicking the current value again, or pressing Delete, clears it, and `onChange` gets `null`. With `name` it is part of a form.
+
+### Thumbnails: ImageList
+
+```jsx
+<ImageList
+  items={[{ id: '1', src: '/beach.jpg', alt: 'Beach at sunset', title: 'beach.jpg', subtitle: '24 KB' }]}
+  minColumnWidth={100} // or columns={4}
+  onSelect={setSelected}
+  onOpen={(id) => open(id)} // double click or Enter
+/>
+```
+
+Without `onSelect`, `onOpen` or `selectedId` it is a plain list. Images load as they come into view.
+
+### Events: Timeline
+
+```jsx
+<Timeline
+  align="alternate"
+  items={[
+    { id: '1', time: '10:32', title: 'Backup finished', status: 'success' },
+    { id: '2', time: '10:35', title: 'Migration failed', content: 'Table orders is locked', status: 'error' },
+  ]}
+/>
+```
+
+### While it loads: Skeleton
+
+```jsx
+{rows ? <Report rows={rows} /> : <Skeleton lines={4} width={300} />}
+<Skeleton variant="rect" height={120} />
+```
+
+Texts of the new components are in English; translate them with `labels`.
+
 ## Upgrading from 0.4
 
 - `VirtualDataGrid`: Ctrl+C copies the active cell when no text is selected.
@@ -261,15 +330,15 @@ It moves every table: referenced ones to the left, the ones that reference them 
 - `TreeView`: `onContextMenu` now receives `(id, event)` instead of the native event, and children keep their expanded state when their parent is collapsed.
 - `StartMenu`: closes on an outside click. If a button of your own toggles it, pass its ref as `anchorRef`; the Start button of `Taskbar` needs nothing.
 
-## Components (32)
+## Components (37)
 
 | Category | Components |
 |----------|-----------|
-| **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, CodeEditor |
+| **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, Rating, CodeEditor |
 | **Layout** | Window, SplitPane, Tabs, GroupBox, Toolbar, StatusBar, Taskbar |
-| **Navigation** | Menu, MenuBar, ContextMenu, StartMenu, TreeView |
-| **Data** | ListView, DataGrid, VirtualDataGrid, DiagramCanvas, LogConsole |
-| **Feedback** | Dialog, MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor |
+| **Navigation** | Menu, MenuBar, ContextMenu, StartMenu, TreeView, Pagination |
+| **Data** | ListView, DataGrid, VirtualDataGrid, DiagramCanvas, LogConsole, Timeline, ImageList |
+| **Feedback** | Dialog, MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor, Skeleton |
 | **Display** | Icon |
 
 ## License

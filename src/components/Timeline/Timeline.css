@@ -1,0 +1,37 @@
+.w95-timeline { list-style: none; margin: 0; padding: 0; color: var(--w95-black); }
+.w95-timeline__item {
+  display: grid; column-gap: 8px;
+  grid-template-columns: 16px minmax(0, 1fr);
+  grid-template-areas: "axis time" "axis body";
+  grid-template-rows: auto 1fr;
+}
+.w95-timeline__axis { grid-area: axis; position: relative; display: flex; justify-content: center; align-items: flex-start; }
+/* groove from this mark to the next one */
+.w95-timeline__item:not(:last-child) .w95-timeline__axis::before {
+  content: ''; position: absolute; top: 8px; bottom: -8px; left: 7px; width: 2px;
+  background: linear-gradient(90deg, var(--w95-button-shadow) 50%, var(--w95-button-highlight) 50%);
+}
+.w95-timeline__mark {
+  position: relative; width: 12px; height: 12px; margin-top: 2px;
+  background: var(--w95-silver);
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-dark-shadow),
+    inset 1px 1px 0 var(--w95-button-highlight),
+    inset -2px -2px 0 var(--w95-button-shadow);
+}
+.w95-timeline__icon { position: relative; display: inline-flex; justify-content: center; min-width: 16px; line-height: 16px; }
+.w95-timeline__item--info .w95-timeline__mark { background: var(--w95-navy); }
+.w95-timeline__item--success .w95-timeline__mark { background: #008000; }
+.w95-timeline__item--warning .w95-timeline__mark { background: #FFFF00; }
+.w95-timeline__item--error .w95-timeline__mark { background: #FF0000; }
+.w95-timeline__time { grid-area: time; color: var(--w95-dark-gray); font-size: var(--w95-font-sm); line-height: 16px; }
+.w95-timeline__body { grid-area: body; min-width: 0; padding-bottom: 12px; overflow-wrap: anywhere; }
+.w95-timeline__title { font-weight: 700; line-height: 16px; }
+.w95-timeline--alternate > .w95-timeline__item {
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+  grid-template-areas: "time axis body";
+  grid-template-rows: auto;
+}
+.w95-timeline--alternate > .w95-timeline__item:nth-child(even) { grid-template-areas: "body axis time"; }
+.w95-timeline--alternate > .w95-timeline__item:nth-child(odd) .w95-timeline__time,
+.w95-timeline--alternate > .w95-timeline__item:nth-child(even) .w95-timeline__body { text-align: right; }

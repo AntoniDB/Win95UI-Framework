@@ -34,5 +34,10 @@ export * from './components/Toolbar';
 export * from './components/LogConsole';
 export * from './components/ContextMenu';
 export * from './components/DiagramCanvas';
+export * from './components/Skeleton';
+export * from './components/Rating';
+export * from './components/Pagination';
+export * from './components/Timeline';
+export * from './components/ImageList';
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.
