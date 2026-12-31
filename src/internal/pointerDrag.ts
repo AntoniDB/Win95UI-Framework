@@ -7,12 +7,20 @@ export interface PointerDragHandlers {
   onEnd?: (moved: boolean, cancelled: boolean) => void;
 }
 
-/** Follows the pointer from a pointerdown until it is released, wherever it goes. */
-export function startPointerDrag(e: ReactPointerEvent<Element>, { onMove, onEnd }: PointerDragHandlers): void {
-  const target = e.currentTarget;
+/**
+ * Follows the pointer from a pointerdown until it is released, wherever it goes.
+ * By default the element captures it, so it also gets the click. Without `capture`
+ * the element can disappear meanwhile, and clicks go where they always do.
+ */
+export function startPointerDrag(
+  e: ReactPointerEvent<Element>,
+  { onMove, onEnd }: PointerDragHandlers,
+  { capture = true } = {}
+): void {
+  const target = capture ? e.currentTarget : e.currentTarget.ownerDocument;
   const { pointerId, clientX, clientY } = e;
   let moved = false;
-  target.setPointerCapture?.(pointerId);
+  if (capture) e.currentTarget.setPointerCapture?.(pointerId);
 
   const move = (event: Event) => {
     const p = event as PointerEvent;

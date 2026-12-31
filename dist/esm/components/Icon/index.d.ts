@@ -1,2 +1,2 @@
-export { Icon } from './Icon';
-export type { IconProps } from './Icon.types';
+export { Icon } from './Icon.js';
+export type { IconProps } from './Icon.types.js';

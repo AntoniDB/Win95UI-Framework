@@ -1,5 +1,5 @@
 import type { HTMLAttributes, RefObject } from 'react';
-import type { MenuEntry } from '../Menu';
+import type { MenuEntry } from '../Menu/index.js';
 export interface StartMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
     open: boolean;
     items: MenuEntry[];

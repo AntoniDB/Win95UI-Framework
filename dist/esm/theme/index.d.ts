@@ -1,5 +1,5 @@
-export { ThemeProvider, ThemeContext } from './ThemeProvider';
-export type { ThemeProviderProps } from './ThemeProvider';
-export { useTheme } from './useTheme';
-export { defaultTheme, mergeTheme } from './theme';
-export type { Win95Theme, Win95ThemeOverride } from './theme';
+export { ThemeProvider, ThemeContext } from './ThemeProvider.js';
+export type { ThemeProviderProps } from './ThemeProvider.js';
+export { useTheme } from './useTheme.js';
+export { defaultTheme, mergeTheme } from './theme.js';
+export type { Win95Theme, Win95ThemeOverride } from './theme.js';

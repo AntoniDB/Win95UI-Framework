@@ -1,2 +1,2 @@
-export { Taskbar } from './Taskbar';
-export type { TaskbarProps } from './Taskbar.types';
+export { Taskbar } from './Taskbar.js';
+export type { TaskbarProps } from './Taskbar.types.js';

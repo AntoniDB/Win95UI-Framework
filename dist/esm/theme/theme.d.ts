@@ -1,4 +1,4 @@
-import type { Win95Colors, Win95Typography, Win95Spacing } from '../tokens';
+import type { Win95Colors, Win95Typography, Win95Spacing } from '../tokens/index.js';
 export interface Win95Theme {
     colors: Win95Colors;
     typography: Win95Typography;

@@ -1,6 +1,6 @@
 {
   "name": "win95ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Windows 95 styled React component framework with MUI-like depth",
   "license": "MIT",
   "type": "module",
@@ -15,14 +15,24 @@
   "types": "./dist/esm/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/esm/index.d.ts",
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js"
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
     },
     "./code-editor": {
-      "types": "./dist/esm/components/CodeEditor/index.d.ts",
-      "import": "./dist/esm/components/CodeEditor/index.js",
-      "require": "./dist/cjs/components/CodeEditor/index.js"
+      "import": {
+        "types": "./dist/esm/components/CodeEditor/index.d.ts",
+        "default": "./dist/esm/components/CodeEditor/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/components/CodeEditor/index.d.ts",
+        "default": "./dist/cjs/components/CodeEditor/index.js"
+      }
     },
     "./styles.css": "./dist/styles.css"
   },
@@ -44,7 +54,8 @@
     "build:esm": "tsc -p tsconfig.json",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:package": "node scripts/test-package.mjs"
   },
   "peerDependencies": {
     "@codemirror/commands": "^6.0.0",

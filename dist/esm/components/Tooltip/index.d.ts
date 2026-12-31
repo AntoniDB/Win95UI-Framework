@@ -1,2 +1,2 @@
-export { Tooltip } from './Tooltip';
-export type { TooltipProps } from './Tooltip.types';
+export { Tooltip } from './Tooltip.js';
+export type { TooltipProps } from './Tooltip.types.js';

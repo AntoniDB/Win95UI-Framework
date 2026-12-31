@@ -106,6 +106,33 @@ The grid never changes `rows`: it reports what the user did and you apply it. Va
 - `onEndReached` is called once per number of rows, `endReachedThreshold` rows (default `20`) before the last one.
 - An `accessor` can return `null`, shown as *NULL*, or `undefined`, shown empty.
 
+#### Blocks of cells, copy and paste
+
+```jsx
+<VirtualDataGrid
+  // ...
+  rangeSelection
+  onRangeSelect={(range) => setRange(range)} // { from, to, rows, colKeys } or null
+  editable
+  onCellsEdit={(changes, extraRows) => {
+    apply(changes); // [{ row, colKey, value }]
+    insert(extraRows); // [{ [colKey]: value }], pasted rows that did not fit below
+  }}
+/>
+```
+
+- `rangeSelection`: drag, Shift+click, Shift+arrows or Ctrl+A.
+- Ctrl+C copies the block, or the active cell, as a table for Excel and other spreadsheets. It copies what `accessor` returns, and only the rows loaded in `rows`.
+- Ctrl+V needs `onCellsEdit`, which gets all the changes in one call. A single value fills the whole block. Cells that are not editable are skipped.
+- Ctrl+0 sets the whole block to NULL.
+- An empty cell pasted from a spreadsheet is `''`. NULL is kept when copying between grids.
+
+For your own menus, `toTsv(rows, columns, { headers: true })` gives the text to copy and `parseTsv(text)` reads it back.
+
+#### Very wide tables
+
+When every column has a `width` in px, or with `resizableColumns`, only the columns in view are rendered. Nothing to turn on.
+
 ### Resizable panes: SplitPane
 
 Each child is a pane; nest them to mix directions. `sizes` are percentages that add up to 100 (so they can be saved and restored), `minSizes` are pixels. Dividers move with the mouse and the arrow keys; with `collapsible`, dragging past the minimum, double click or Enter collapses a pane to `0`.
@@ -184,6 +211,16 @@ diagram.current.fitView();
 diagram.current.toSvg(); // standalone SVG document, as a string
 ```
 
+Without saved positions, let it place the tables:
+
+```jsx
+import { layoutDiagram } from 'win95ui';
+
+setNodes(layoutDiagram(nodes, edges)); // copies of the nodes, with x and y
+```
+
+It moves every table: referenced ones to the left, the ones that reference them to the right. With a custom theme, pass `{ theme: useTheme() }`, since its font decides the size of the tables. Lines do not go around other tables.
+
 - `from` is the side of the foreign key (∞) and `to` the referenced table (1).
 - Drag the background or use the wheel to pan; Ctrl+wheel or pinch to zoom.
 - `onNodeMove` is called when the node is dropped. When you update `nodes`, keep the objects that did not change.
@@ -206,6 +243,12 @@ diagram.current.toSvg(); // standalone SVG document, as a string
   style={{ zIndex: order.indexOf('data') }}
 >
 ```
+
+## Upgrading from 0.4
+
+- `VirtualDataGrid`: Ctrl+C copies the active cell when no text is selected.
+- `VirtualDataGrid`: if all the widths are known and the columns do not fit, the ones out of view are not in the DOM. This only matters to tests or CSS that look for them.
+- TypeScript: `moduleResolution: "nodenext"` and `"node16"` now work.
 
 ## Upgrading from 0.3
 

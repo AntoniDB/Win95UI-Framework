@@ -1,3 +1,3 @@
-export { MessageBox } from './MessageBox';
-export { messageBoxIcons } from './icons';
-export type { MessageBoxProps, MessageBoxIcon } from './MessageBox.types';
+export { MessageBox } from './MessageBox.js';
+export { messageBoxIcons } from './icons.js';
+export type { MessageBoxProps, MessageBoxIcon } from './MessageBox.types.js';

@@ -1,5 +1,5 @@
 /** Pure geometry of DiagramCanvas, in diagram units (px at 100%). */
-import type { DiagramNode, DiagramPoint } from './DiagramCanvas.types';
+import type { DiagramNode, DiagramPoint } from './DiagramCanvas.types.js';
 export declare const TITLE_HEIGHT = 22;
 export declare const ROW_HEIGHT = 18;
 /** window frame around the title and the rows */

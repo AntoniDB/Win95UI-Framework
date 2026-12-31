@@ -1,2 +1,2 @@
-export { HourglassCursor } from './HourglassCursor';
-export type { HourglassCursorProps } from './HourglassCursor.types';
+export { HourglassCursor } from './HourglassCursor.js';
+export type { HourglassCursorProps } from './HourglassCursor.types.js';

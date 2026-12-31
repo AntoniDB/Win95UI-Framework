@@ -1,6 +1,6 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
-import type { Win95Theme } from '../../theme';
-import type { DiagramNode } from './DiagramCanvas.types';
+import type { Win95Theme } from '../../theme/index.js';
+import type { DiagramNode } from './DiagramCanvas.types.js';
 /** Marks what must not reach the exported SVG. */
 export declare const SCREEN_ONLY: {
     'data-screen-only': string;

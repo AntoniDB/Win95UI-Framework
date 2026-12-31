@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from 'react';
-import type { MenuEntry } from '../Menu';
+import type { MenuEntry } from '../Menu/index.js';
 export interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect' | 'children'> {
     open: boolean;
     /** position in the viewport: clientX and clientY of the contextmenu event */

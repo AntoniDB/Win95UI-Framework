@@ -1,2 +1,2 @@
-export { CodeEditor } from './CodeEditor';
-export type { CodeEditorProps } from './CodeEditor.types';
+export { CodeEditor } from './CodeEditor.js';
+export type { CodeEditorProps } from './CodeEditor.types.js';
