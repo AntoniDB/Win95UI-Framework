@@ -234,6 +234,35 @@
 .w95-button--full { width: 100%; }
 
 
+.w95-chart {
+  position: relative; box-sizing: border-box; min-width: 160px;
+  background: var(--w95-white); color: var(--w95-black);
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-shadow),
+    inset -2px -2px 0 var(--w95-button-light),
+    inset 2px 2px 0 var(--w95-inset);
+}
+.w95-chart:focus { outline: none; }
+.w95-chart:focus-visible { outline: 1px dotted var(--w95-black); outline-offset: -4px; }
+/* out of the flow: if not, its width would stop the container from getting narrower */
+.w95-chart__svg { position: absolute; top: 2px; left: 2px; user-select: none; cursor: default; }
+.w95-chart__svg--clickable { cursor: pointer; }
+.w95-chart__tip {
+  position: absolute; z-index: 50; max-width: 70%; padding: 3px 6px; pointer-events: none;
+  background: var(--w95-tooltip-bg); color: var(--w95-black); border: 1px solid var(--w95-black);
+}
+.w95-chart__tip-title, .w95-chart__tip-row { font-size: var(--w95-font-sm); white-space: nowrap; }
+.w95-chart__tip-title { overflow: hidden; text-overflow: ellipsis; }
+.w95-chart__tip-row { display: flex; align-items: center; gap: 5px; }
+.w95-chart__tip-row > span { font-size: inherit; }
+.w95-chart__tip-row > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.w95-chart__tip-row--active > span { font-weight: bold; }
+.w95-chart__tip-key { flex-shrink: 0; width: 9px; height: 9px; }
+.w95-chart__tip-value { margin-left: 8px; }
+.w95-chart__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+
 .w95-checkbox { display: inline-flex; align-items: center; gap: 6px; position: relative; cursor: default; user-select: none; }
 .w95-checkbox__input { position: absolute; opacity: 0; width: 13px; height: 13px; margin: 0; }
 .w95-checkbox__box {

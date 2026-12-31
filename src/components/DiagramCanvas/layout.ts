@@ -3,7 +3,7 @@ import { defaultTheme } from '../../theme/theme';
 import type { Win95Theme } from '../../theme';
 import type { DiagramEdge, DiagramNode } from './DiagramCanvas.types';
 import { nodeSize } from './geometry';
-import { createMeasure } from './measure';
+import { createMeasure } from '../../internal/measureText';
 
 /** room for the lines, their signs and a label */
 const GAP_X = 90;

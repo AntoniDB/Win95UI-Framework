@@ -5,10 +5,11 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = require("react");
 const utils_1 = require("../../utils");
 const theme_1 = require("../../theme");
+const exportSvg_1 = require("../../internal/exportSvg");
+const measureText_1 = require("../../internal/measureText");
 const pointerDrag_1 = require("../../internal/pointerDrag");
 const DiagramCanvas_styles_1 = require("./DiagramCanvas.styles");
 const geometry_1 = require("./geometry");
-const measure_1 = require("./measure");
 const parts_1 = require("./parts");
 const router_1 = require("./router");
 const MINIMAP = { width: 160, height: 110 };
@@ -39,7 +40,7 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
     const { typography } = theme;
     (0, react_1.useEffect)(() => {
         let alive = true;
-        const update = () => alive && setMeasure(() => (0, measure_1.createMeasure)(typography));
+        const update = () => alive && setMeasure(() => (0, measureText_1.createMeasure)(typography));
         update();
         // widths change once a web font arrives
         if (document.fonts && document.fonts.status !== 'loaded')
@@ -157,12 +158,12 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
             if (!root?.clientWidth || !root.clientHeight)
                 return;
             // measured here and not taken from `placed`, which is empty when a parent calls this on mount
-            const m = (0, measure_1.createMeasure)(typography);
+            const m = (0, measureText_1.createMeasure)(typography);
             const all = latest.current.bounds ?? (0, geometry_1.boundsOf)(nodes.map((n) => ({ x: n.x, y: n.y, ...(0, geometry_1.nodeSize)(n, m) })));
             if (all)
                 setView((0, geometry_1.fit)(all, root.clientWidth, root.clientHeight));
         },
-        toSvg: () => (contentRef.current && latest.current.bounds ? exportSvg(contentRef.current, latest.current.bounds, theme.colors.white) : ''),
+        toSvg: () => (contentRef.current && latest.current.bounds ? (0, exportSvg_1.exportSvg)(contentRef.current, latest.current.bounds, theme.colors.white) : ''),
     }), [nodes, theme, typography, setView]);
     /* ---------- interaction ---------- */
     const select = (id) => {
@@ -269,26 +270,4 @@ function Minimap({ bounds, rects, selected, visible, colors, onPan, }) {
         (0, pointerDrag_1.startPointerDrag)(e, { onMove: (_dx, _dy, event) => go(event.clientX, event.clientY) });
     };
     return ((0, jsx_runtime_1.jsx)("div", { className: DiagramCanvas_styles_1.diagramClasses.minimap, "aria-hidden": "true", children: (0, jsx_runtime_1.jsxs)("svg", { width: MINIMAP.width, height: MINIMAP.height, onPointerDown: onPointerDown, children: [(0, jsx_runtime_1.jsx)("rect", { width: MINIMAP.width, height: MINIMAP.height, fill: colors.white }), rects.map((r) => ((0, jsx_runtime_1.jsx)("rect", { ...toMap(r), fill: r.id === selected ? colors.navy : colors.gray }, r.id))), (0, jsx_runtime_1.jsx)("rect", { ...toMap(visible), fill: "none", stroke: colors.black })] }) }));
-}
-function exportSvg(content, bounds, background) {
-    const margin = 16;
-    const x = Math.floor(bounds.x - margin);
-    const y = Math.floor(bounds.y - margin);
-    const width = Math.ceil(bounds.width + margin * 2);
-    const height = Math.ceil(bounds.height + margin * 2);
-    const copy = content.cloneNode(true);
-    copy.removeAttribute('transform');
-    copy.querySelectorAll('[data-screen-only]').forEach((el) => el.remove());
-    copy.querySelectorAll('[tabindex]').forEach((el) => {
-        ['class', 'role', 'tabindex', 'aria-label', 'aria-pressed'].forEach((name) => el.removeAttribute(name));
-    });
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('width', String(width));
-    svg.setAttribute('height', String(height));
-    svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
-    const back = document.createElementNS(ns, 'rect');
-    Object.entries({ x, y, width, height, fill: background }).forEach(([k, v]) => back.setAttribute(k, String(v)));
-    svg.append(back, copy);
-    return new XMLSerializer().serializeToString(svg);
 }
