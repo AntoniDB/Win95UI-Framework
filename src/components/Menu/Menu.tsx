@@ -1,6 +1,8 @@
-import { forwardRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../utils';
+import { useDismiss } from '../../internal/useDismiss';
+import { useMergedRef } from '../../internal/useMergedRef';
 import { menuClasses as c } from './Menu.styles';
 import type { MenuEntry, MenuProps, MenuBarProps } from './Menu.types';
 
@@ -75,8 +77,19 @@ export const MenuBar = forwardRef<HTMLDivElement, MenuBarProps>(function MenuBar
   ref
 ) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const setBar = useMergedRef(ref, barRef);
+  useDismiss({
+    active: openId !== null,
+    ref: barRef,
+    onOutside: () => setOpenId(null),
+    onEscape: () => {
+      barRef.current?.querySelector<HTMLElement>(`.${c.barItemOpen}`)?.focus();
+      setOpenId(null);
+    },
+  });
   return (
-    <div ref={ref} role="menubar" className={cx(c.bar, className)} {...rest}>
+    <div ref={setBar} role="menubar" className={cx(c.bar, className)} {...rest}>
       {menus.map((m) => (
         <span key={m.id} className="w95-menubar__anchor">
           <button

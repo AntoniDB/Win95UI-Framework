@@ -1,0 +1,14 @@
+/* one step below MessageBox (100), so a confirmation shows on top of the dialog */
+.w95-dialog__overlay {
+  position: fixed; inset: 0; z-index: 99;
+  display: flex; align-items: center; justify-content: center;
+}
+.w95-dialog { min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+.w95-dialog:focus { outline: none; }
+.w95-dialog > .w95-window__titlebar { flex-shrink: 0; }
+.w95-dialog > .w95-window__body {
+  display: flex; flex-direction: column;
+  min-height: 0; padding: 0; overflow: hidden;
+}
+.w95-dialog__content { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px; }
+.w95-dialog__footer { flex-shrink: 0; display: flex; justify-content: flex-end; gap: 6px; padding: 4px 12px 10px; }

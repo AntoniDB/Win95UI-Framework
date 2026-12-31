@@ -1,0 +1,36 @@
+.w95-log { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--w95-silver); }
+.w95-log__bar { flex-shrink: 0; display: flex; justify-content: flex-end; padding: 2px; }
+.w95-log__clear, .w95-log__action { min-width: 0; min-height: 18px; padding: 0 8px; font-size: var(--w95-font-sm); }
+.w95-log__list {
+  flex: 1; min-height: 0; overflow: auto; padding: 4px;
+  background: var(--w95-white); color: var(--w95-black);
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-shadow),
+    inset -2px -2px 0 var(--w95-button-light),
+    inset 2px 2px 0 var(--w95-inset);
+}
+.w95-log__list:focus-visible { outline: 1px dotted var(--w95-black); outline-offset: -3px; }
+.w95-log__entry { display: flex; align-items: flex-start; gap: 6px; padding: 1px 2px; }
+.w95-log__toggle {
+  width: 11px; height: 11px; flex: 0 0 11px; margin-top: 3px; padding: 0;
+  border: 1px solid var(--w95-gray); background: var(--w95-white); color: var(--w95-black);
+  font-size: 9px; line-height: 9px; cursor: default;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.w95-log__spacer { flex: 0 0 11px; }
+.w95-log__time { flex-shrink: 0; color: var(--w95-gray); white-space: nowrap; }
+.w95-log__icon { flex: 0 0 12px; text-align: center; font-weight: 700; }
+.w95-log__entry--info .w95-log__icon { color: var(--w95-navy); }
+.w95-log__entry--success .w95-log__icon { color: #008000; }
+.w95-log__entry--warning .w95-log__icon { color: #806000; }
+.w95-log__entry--error .w95-log__icon, .w95-log__entry--error .w95-log__message { color: #AA0000; }
+.w95-log__body { flex: 1; min-width: 0; }
+.w95-log__message { overflow-wrap: anywhere; white-space: pre-wrap; }
+.w95-log__detail {
+  margin: 2px 0 4px; padding: 4px 6px;
+  background: var(--w95-silver); color: var(--w95-black);
+  font-family: "Courier New", Courier, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.w95-log__actions { flex-shrink: 0; display: flex; gap: 3px; }

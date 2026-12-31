@@ -1,0 +1,35 @@
+.w95-codeeditor {
+  --w95-code-font: "Courier New", Courier, monospace;
+  padding: 2px; min-width: 0; min-height: 0;
+  background: var(--w95-white); color: var(--w95-black);
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-shadow),
+    inset -2px -2px 0 var(--w95-button-light),
+    inset 2px 2px 0 var(--w95-inset);
+}
+.w95-codeeditor .cm-editor { height: 100%; }
+.w95-codeeditor .cm-editor.cm-focused { outline: none; }
+.w95-codeeditor .cm-scroller { font-family: var(--w95-code-font); font-size: var(--w95-font-md); }
+/* .w95-root * sets the UI font on every element, code tokens included */
+.w95-codeeditor .cm-scroller * { font-family: inherit; font-size: inherit; }
+.w95-codeeditor .cm-gutters {
+  background: var(--w95-silver); color: var(--w95-dark-gray);
+  border-right: 1px solid var(--w95-gray);
+}
+.w95-codeeditor .cm-content ::selection, .w95-codeeditor .cm-content::selection {
+  background: var(--w95-highlight); color: var(--w95-highlight-text);
+}
+.w95-codeeditor--readonly, .w95-codeeditor--readonly .cm-content { background: var(--w95-silver); }
+
+/* popups of injected extensions (autocompletion, hover, lint) */
+.w95-codeeditor .cm-editor .cm-tooltip {
+  background: var(--w95-white); color: var(--w95-black);
+  border: 1px solid var(--w95-black);
+}
+.w95-codeeditor .cm-tooltip.cm-tooltip-autocomplete ul,
+.w95-codeeditor .cm-tooltip.cm-tooltip-autocomplete ul * { font-family: var(--w95-code-font); }
+.w95-codeeditor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--w95-highlight); color: var(--w95-highlight-text);
+}
+.w95-codeeditor .cm-editor .cm-panels { background: var(--w95-silver); color: var(--w95-black); }

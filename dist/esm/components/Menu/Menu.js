@@ -1,6 +1,8 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { forwardRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 import { cx } from '../../utils.js';
+import { useDismiss } from '../../internal/useDismiss.js';
+import { useMergedRef } from '../../internal/useMergedRef.js';
 import { menuClasses as c } from './Menu.styles.js';
 function MenuItemRow({ entry, onLeafSelect, }) {
     const [open, setOpen] = useState(false);
@@ -33,7 +35,18 @@ export const Menu = forwardRef(function Menu({ items, onSelect, className, ...re
 });
 export const MenuBar = forwardRef(function MenuBar({ menus, onSelect, className, ...rest }, ref) {
     const [openId, setOpenId] = useState(null);
-    return (_jsx("div", { ref: ref, role: "menubar", className: cx(c.bar, className), ...rest, children: menus.map((m) => (_jsxs("span", { className: "w95-menubar__anchor", children: [_jsx("button", { type: "button", role: "menuitem", "aria-haspopup": "menu", "aria-expanded": openId === m.id, className: cx(c.barItem, 'w95-focusable', openId === m.id && c.barItemOpen), onClick: () => setOpenId((cur) => (cur === m.id ? null : m.id)), onMouseEnter: () => {
+    const barRef = useRef(null);
+    const setBar = useMergedRef(ref, barRef);
+    useDismiss({
+        active: openId !== null,
+        ref: barRef,
+        onOutside: () => setOpenId(null),
+        onEscape: () => {
+            barRef.current?.querySelector(`.${c.barItemOpen}`)?.focus();
+            setOpenId(null);
+        },
+    });
+    return (_jsx("div", { ref: setBar, role: "menubar", className: cx(c.bar, className), ...rest, children: menus.map((m) => (_jsxs("span", { className: "w95-menubar__anchor", children: [_jsx("button", { type: "button", role: "menuitem", "aria-haspopup": "menu", "aria-expanded": openId === m.id, className: cx(c.barItem, 'w95-focusable', openId === m.id && c.barItemOpen), onClick: () => setOpenId((cur) => (cur === m.id ? null : m.id)), onMouseEnter: () => {
                         if (openId !== null)
                             setOpenId(m.id);
                     }, children: m.label }), openId === m.id && (_jsx("span", { className: c.barPopup, children: _jsx(Menu, { items: m.items, onSelect: (id) => {

@@ -27,3 +27,9 @@ export * from './components/VirtualDataGrid/index.js';
 export * from './components/StatusBar/index.js';
 export * from './components/HourglassCursor/index.js';
 export * from './components/GroupBox/index.js';
+export * from './components/SplitPane/index.js';
+export * from './components/Dialog/index.js';
+export * from './components/Toolbar/index.js';
+export * from './components/LogConsole/index.js';
+// CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
+// peer dependency. It has its own entry point, 'win95ui/code-editor'.
