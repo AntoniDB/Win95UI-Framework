@@ -1,0 +1,41 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { forwardRef } from 'react';
+import { Select } from '../Select/index.js';
+import { cx } from '../../utils.js';
+import { useControlled } from '../../internal/useControlled.js';
+import { pageEntries } from './pages.js';
+import { paginationClasses as c } from './Pagination.styles.js';
+const LABELS = {
+    navigation: 'Pagination',
+    previous: 'Previous page',
+    next: 'Next page',
+    page: (page) => `Page ${page}`,
+    pageSize: 'Rows per page',
+    range: (from, to, total) => `${from}-${to} of ${total}`,
+};
+export const Pagination = forwardRef(function Pagination({ page: pageProp, defaultPage = 1, onPageChange, count: countProp, total, pageSize: pageSizeProp, defaultPageSize, pageSizeOptions, onPageSizeChange, hasNextPage = true, siblingCount = 1, boundaryCount = 1, disabled = false, labels, className, ...rest }, ref) {
+    const text = { ...LABELS, ...labels };
+    const [asked, setPage] = useControlled(pageProp, defaultPage);
+    const [pageSize, setPageSize] = useControlled(pageSizeProp, defaultPageSize ?? pageSizeOptions?.[0] ?? 10);
+    const count = countProp ?? (total === undefined ? undefined : Math.ceil(total / pageSize));
+    const last = count === undefined ? Infinity : Math.max(1, count);
+    // rows may have been deleted since the page was chosen
+    const page = Math.max(1, Math.min(asked, last));
+    const canGoNext = count === undefined ? hasNextPage : page < last;
+    const goTo = (next) => {
+        if (next === page)
+            return;
+        setPage(next);
+        onPageChange?.(next);
+    };
+    const resize = (size) => {
+        setPageSize(size);
+        onPageSizeChange?.(size);
+        goTo(Math.floor(((page - 1) * pageSize) / size) + 1); // keeps the first row in view
+    };
+    // aria-disabled instead of disabled: the button would lose the focus on reaching the end
+    const step = (label, glyph, by, enabled) => (_jsx("button", { type: "button", className: cx(c.button, 'w95-focusable'), "aria-label": label, title: label, disabled: disabled, "aria-disabled": !enabled || undefined, onClick: () => enabled && goTo(page + by), children: glyph }));
+    return (_jsxs("nav", { ref: ref, "aria-label": text.navigation, className: cx(c.root, className), ...rest, children: [_jsxs("div", { className: c.pages, children: [step(text.previous, '\u25C4', -1, page > 1), count === undefined ? (_jsx("span", { className: c.text, "aria-live": "polite", children: text.page(page) })) : (pageEntries(page, last, siblingCount, boundaryCount).map((entry) => typeof entry === 'number' ? (_jsx("button", { type: "button", className: cx(c.button, 'w95-focusable', entry === page && c.current), "aria-label": text.page(entry), "aria-current": entry === page ? 'page' : undefined, disabled: disabled, onClick: () => goTo(entry), children: entry }, entry)) : (_jsx("span", { className: c.gap, "aria-hidden": "true", children: "..." }, entry)))), step(text.next, '\u25BA', 1, canGoNext)] }), pageSizeOptions && (_jsxs("label", { className: c.size, children: [text.pageSize, _jsx(Select, { value: String(pageSize), disabled: disabled, options: [...new Set([...pageSizeOptions, pageSize])]
+                            .sort((a, b) => a - b)
+                            .map((size) => ({ value: String(size), label: String(size) })), onChange: (e) => resize(Number(e.target.value)) })] })), total !== undefined && (_jsx("span", { className: c.text, children: text.range(total === 0 ? 0 : (page - 1) * pageSize + 1, Math.min(page * pageSize, total), total) }))] }));
+});

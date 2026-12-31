@@ -1,0 +1,26 @@
+.w95-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; user-select: none; }
+.w95-pagination__pages { display: flex; align-items: center; gap: 2px; }
+.w95-pagination__button {
+  min-width: 25px; height: 23px; padding: 0 5px;
+  border: 0; background: var(--w95-silver); color: var(--w95-black); cursor: default;
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-dark-shadow),
+    inset 1px 1px 0 var(--w95-button-highlight),
+    inset -2px -2px 0 var(--w95-button-shadow),
+    inset 2px 2px 0 var(--w95-button-light);
+}
+.w95-pagination__button:active:not(:disabled):not([aria-disabled="true"]), .w95-pagination__button--current {
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-dark-shadow),
+    inset -2px -2px 0 var(--w95-button-light),
+    inset 2px 2px 0 var(--w95-button-shadow);
+}
+.w95-pagination__button--current { font-weight: 700; background: var(--w95-button-face); }
+.w95-pagination__button:disabled, .w95-pagination__button[aria-disabled="true"] {
+  color: var(--w95-gray); text-shadow: 1px 1px 0 var(--w95-button-highlight);
+}
+.w95-pagination .w95-focusable:focus-visible { outline-offset: -4px; }
+.w95-pagination__gap { min-width: 25px; text-align: center; }
+.w95-pagination__text { padding: 0 4px; white-space: nowrap; }
+.w95-pagination__size { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

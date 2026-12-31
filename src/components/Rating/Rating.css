@@ -1,0 +1,8 @@
+.w95-rating { display: inline-flex; gap: 2px; vertical-align: middle; user-select: none; }
+.w95-rating__item { position: relative; display: inline-flex; }
+.w95-rating__input { position: absolute; top: 0; z-index: 1; height: 100%; margin: 0; opacity: 0; cursor: default; }
+.w95-rating__glyph { display: inline-flex; min-width: 16px; justify-content: center; }
+.w95-rating__glyph--faded { opacity: 0.25; }
+.w95-rating__input:focus-visible ~ .w95-rating__glyph { outline: 1px dotted var(--w95-black); outline-offset: 1px; }
+.w95-rating__filled { position: absolute; top: 0; left: 0; overflow: hidden; }
+.w95-rating--disabled { opacity: 0.5; }

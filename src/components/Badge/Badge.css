@@ -19,3 +19,16 @@
   font-size: var(--w95-font-sm); line-height: 1; cursor: default;
 }
 .w95-badge__delete:hover { color: var(--w95-navy); }
+.w95-badge-anchor { position: relative; display: inline-flex; vertical-align: middle; }
+.w95-badge-anchor__count, .w95-badge-anchor__dot {
+  position: absolute; z-index: 1;
+  background: var(--w95-highlight); color: var(--w95-highlight-text);
+  outline: 1px solid var(--w95-white);
+  pointer-events: none;
+}
+.w95-badge-anchor__count {
+  top: -6px; left: calc(100% - 8px);
+  min-width: 14px; height: 14px; padding: 0 3px;
+  font-size: var(--w95-font-sm); line-height: 14px; text-align: center; white-space: nowrap;
+}
+.w95-badge-anchor__dot { top: -2px; right: -2px; width: 7px; height: 7px; }

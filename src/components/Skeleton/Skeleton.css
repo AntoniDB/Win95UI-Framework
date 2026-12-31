@@ -1,0 +1,19 @@
+.w95-skeleton { width: 100%; }
+/* checkered, so it is seen on both white and silver */
+.w95-skeleton__line, .w95-skeleton__rect {
+  background-image: repeating-conic-gradient(var(--w95-silver) 0% 25%, var(--w95-white) 0% 50%);
+  background-size: 2px 2px;
+  box-shadow:
+    inset -1px -1px 0 var(--w95-button-highlight),
+    inset 1px 1px 0 var(--w95-button-shadow);
+}
+.w95-skeleton__line { height: 11px; margin: 3px 0; }
+.w95-skeleton__rect { height: 100%; min-height: 11px; }
+.w95-skeleton--animated > * { animation: w95-skeleton-blink 1.4s steps(1) infinite; }
+@keyframes w95-skeleton-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w95-skeleton--animated > * { animation: none; }
+}
