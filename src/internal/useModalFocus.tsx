@@ -1,0 +1,65 @@
+import { useEffect, useRef } from 'react';
+import type { ReactElement, RefObject } from 'react';
+
+const GUARD = 'data-w95-focus-guard';
+const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]';
+
+export function getFocusable(root: Element | null): HTMLElement[] {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => {
+    if (el.matches(':disabled') || el.hasAttribute(GUARD)) return false;
+    if (el.tabIndex < 0 && el.getAttribute('contenteditable') !== 'true') return false;
+    if (el.closest('[hidden], [inert]')) return false;
+    return typeof el.checkVisibility !== 'function' || el.checkVisibility({ visibilityProperty: true });
+  });
+}
+
+/**
+ * Focus handling for modals: moves focus inside on open, keeps Tab cycling
+ * inside and gives focus back on close. Render `startGuard` right before and
+ * `endGuard` right after the element in `ref`.
+ */
+export function useModalFocus(
+  open: boolean,
+  ref: RefObject<HTMLElement>,
+  getInitial: () => HTMLElement | null | undefined
+): { startGuard: ReactElement; endGuard: ReactElement } {
+  const wasOpen = useRef(false);
+  const opener = useRef<Element | null>(null);
+  const initial = useRef(getInitial);
+
+  // Read while rendering: by the time effects run, a child's autoFocus has already moved focus.
+  if (open && !wasOpen.current && typeof document !== 'undefined') opener.current = document.activeElement;
+
+  useEffect(() => {
+    initial.current = getInitial;
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    wasOpen.current = true;
+    const root = ref.current;
+    if (root && !root.contains(document.activeElement)) (initial.current() ?? root).focus();
+    return () => {
+      wasOpen.current = false;
+      // Deferred so StrictMode's effect re-run does not bounce focus out and back in.
+      queueMicrotask(() => {
+        if (wasOpen.current) return;
+        const active = document.activeElement;
+        const focusLost = !active || active === document.body || !!root?.contains(active);
+        if (focusLost && opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus();
+      });
+    };
+  }, [open, ref]);
+
+  const focusEdge = (edge: 'first' | 'last') => {
+    const items = getFocusable(ref.current);
+    (items[edge === 'first' ? 0 : items.length - 1] ?? ref.current)?.focus();
+  };
+  const guard = { [GUARD]: '', tabIndex: 0, style: { outline: 'none' } };
+
+  return {
+    startGuard: <span {...guard} onFocus={() => focusEdge('last')} />,
+    endGuard: <span {...guard} onFocus={() => focusEdge('first')} />,
+  };
+}

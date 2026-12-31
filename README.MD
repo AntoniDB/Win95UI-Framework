@@ -70,15 +70,70 @@ function FileList() {
 
 Optional props: `rowHeight` (default `22`) and `overscan`, the extra rows rendered above and below the visible area (default `8`). Click a column header, or press Enter/Space on it, to sort.
 
-## Components (25)
+### Resizable panes: SplitPane
+
+Each child is a pane; nest them to mix directions. `sizes` are percentages that add up to 100 (so they can be saved and restored), `minSizes` are pixels. Dividers move with the mouse and the arrow keys; with `collapsible`, dragging past the minimum, double click or Enter collapses a pane to `0`.
+
+```jsx
+<SplitPane defaultSizes={[25, 75]} minSizes={[150, 300]} collapsible={[true, false]} onSizesChange={saveLayout}>
+  <TreeView nodes={nodes} />
+  <SplitPane direction="vertical" defaultSizes={[70, 30]}>
+    <Tabs fill keepMounted tabs={tabs} />
+    <LogConsole entries={entries} />
+  </SplitPane>
+</SplitPane>
+```
+
+### Forms: Dialog
+
+Unlike `MessageBox`, `Dialog` never closes on its own: it calls `onClose` from its X and from Escape, and your buttons decide the rest.
+
+```jsx
+<Dialog
+  open={open}
+  title="New connection"
+  width={340}
+  onClose={() => setOpen(false)}
+  footer={<><Button primary onClick={save}>Save</Button><Button onClick={() => setOpen(false)}>Cancel</Button></>}
+>
+  <TextField label="Host" fullWidth />
+</Dialog>
+```
+
+### Code: CodeEditor
+
+A Win95 frame around [CodeMirror 6](https://codemirror.net/). It has its own entry point, so CodeMirror is only needed if you use it:
+
+```bash
+npm install @codemirror/state @codemirror/view @codemirror/commands @codemirror/language
+```
+
+It comes with line numbers, history and the standard keymap. Languages, autocompletion and shortcuts go in `extensions`, which take precedence over the built-in ones. Keep that array stable (a constant or `useMemo`): new instances reconfigure the editor.
+
+```jsx
+import { CodeEditor } from 'win95ui/code-editor';
+import { sql } from '@codemirror/lang-sql';
+import { autocompletion } from '@codemirror/autocomplete';
+
+const extensions = [sql(), autocompletion()];
+
+<CodeEditor value={query} onChange={setQuery} extensions={extensions} height={300} />
+```
+
+## Upgrading from 0.2
+
+- `TreeView`: `onContextMenu` now receives `(id, event)` instead of the native event, and children keep their expanded state when their parent is collapsed.
+- `StartMenu`: closes on an outside click. If a button of your own toggles it, pass its ref as `anchorRef`; the Start button of `Taskbar` needs nothing.
+
+## Components (30)
 
 | Category | Components |
 |----------|-----------|
-| **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch |
-| **Layout** | Window, Tabs, GroupBox, StatusBar, Taskbar |
+| **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, CodeEditor |
+| **Layout** | Window, SplitPane, Tabs, GroupBox, Toolbar, StatusBar, Taskbar |
 | **Navigation** | Menu, MenuBar, StartMenu, TreeView |
-| **Data** | ListView, DataGrid, VirtualDataGrid |
-| **Feedback** | MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor |
+| **Data** | ListView, DataGrid, VirtualDataGrid, LogConsole |
+| **Feedback** | Dialog, MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor |
 | **Display** | Icon |
 
 ## License

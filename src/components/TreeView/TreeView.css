@@ -25,4 +25,5 @@
   padding: 0; cursor: default;
 }
 .w95-tree__spacer { width: 11px; flex: 0 0 11px; }
+.w95-tree__icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 16px; width: 16px; height: 16px; }
 .w95-tree__row:focus-visible { outline: 1px dotted var(--w95-black); }

@@ -45,3 +45,9 @@ __exportStar(require("./components/VirtualDataGrid"), exports);
 __exportStar(require("./components/StatusBar"), exports);
 __exportStar(require("./components/HourglassCursor"), exports);
 __exportStar(require("./components/GroupBox"), exports);
+__exportStar(require("./components/SplitPane"), exports);
+__exportStar(require("./components/Dialog"), exports);
+__exportStar(require("./components/Toolbar"), exports);
+__exportStar(require("./components/LogConsole"), exports);
+// CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
+// peer dependency. It has its own entry point, 'win95ui/code-editor'.
