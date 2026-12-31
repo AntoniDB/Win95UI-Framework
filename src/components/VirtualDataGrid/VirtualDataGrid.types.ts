@@ -8,6 +8,23 @@ export interface GridCell {
   colKey: string;
 }
 
+/** Block of selected cells. */
+export interface GridRange<Row> {
+  /** top left corner */
+  from: GridCell;
+  /** bottom right corner */
+  to: GridCell;
+  rows: Row[];
+  colKeys: string[];
+}
+
+export interface CellChange<Row> {
+  row: Row;
+  colKey: string;
+  /** text, or null for NULL */
+  value: string | null;
+}
+
 export interface GridSort {
   key: string;
   direction: SortDirection;
@@ -36,6 +53,14 @@ export interface VirtualDataGridProps<Row> extends Omit<HTMLAttributes<HTMLTable
   /** click, right click or keyboard */
   onCellSelect?: (cell: GridCell, row: Row) => void;
 
+  /**
+   * Select blocks of cells by dragging, with Shift or with Ctrl+A (default false).
+   * Dragging no longer selects text.
+   */
+  rangeSelection?: boolean;
+  /** the selected block changed; null: nothing selected */
+  onRangeSelect?: (range: GridRange<Row> | null) => void;
+
   /** all the cells, or a function that says which ones */
   editable?: boolean | ((row: Row, colKey: string) => boolean);
   /**
@@ -43,6 +68,12 @@ export interface VirtualDataGridProps<Row> extends Omit<HTMLAttributes<HTMLTable
    * there. `value` is the text as typed, or null for NULL (Ctrl+0).
    */
   onCellEdit?: (row: Row, colKey: string, value: string | null) => void;
+  /**
+   * The user changed several cells at once: pasted, or set a block to NULL. Needed
+   * to paste. As with onCellEdit, apply the changes to `rows`.
+   * `extraRows`: pasted rows that did not fit below, by column key, to add them if you want.
+   */
+  onCellsEdit?: (changes: CellChange<Row>[], extraRows: Record<string, string | null>[]) => void;
   /** marks pending changes; 'deleted' cells cannot be edited */
   cellState?: (row: Row, colKey: string) => CellState | null | undefined;
 

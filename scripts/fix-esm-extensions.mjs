@@ -1,6 +1,7 @@
 // Rewrites extensionless relative specifiers in dist/esm (emitted with
 // moduleResolution "Bundler") to explicit .js / /index.js paths, so the
-// output resolves under Node's native, strict ESM loader too.
+// output resolves under Node's native, strict ESM loader too. The .d.ts files
+// get the same treatment, for TypeScript's equally strict "nodenext".
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,7 @@ function walk(dir) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       walk(full);
-    } else if (full.endsWith('.js')) {
+    } else if (full.endsWith('.js') || full.endsWith('.d.ts')) {
       const fileDir = dirname(full);
       const src = readFileSync(full, 'utf8');
       const out = src.replace(specifierRe, (match, pre, spec, post) => {

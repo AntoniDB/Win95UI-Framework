@@ -1,2 +1,2 @@
-export { TreeView } from './TreeView';
-export type { TreeViewProps, TreeNode } from './TreeView.types';
+export { TreeView } from './TreeView.js';
+export type { TreeViewProps, TreeNode } from './TreeView.types.js';

@@ -1,9 +1,14 @@
-/** Follows the pointer from a pointerdown until it is released, wherever it goes. */
-export function startPointerDrag(e, { onMove, onEnd }) {
-    const target = e.currentTarget;
+/**
+ * Follows the pointer from a pointerdown until it is released, wherever it goes.
+ * By default the element captures it, so it also gets the click. Without `capture`
+ * the element can disappear meanwhile, and clicks go where they always do.
+ */
+export function startPointerDrag(e, { onMove, onEnd }, { capture = true } = {}) {
+    const target = capture ? e.currentTarget : e.currentTarget.ownerDocument;
     const { pointerId, clientX, clientY } = e;
     let moved = false;
-    target.setPointerCapture?.(pointerId);
+    if (capture)
+        e.currentTarget.setPointerCapture?.(pointerId);
     const move = (event) => {
         const p = event;
         if (p.pointerId !== pointerId)

@@ -1,2 +1,2 @@
-export { DataGrid } from './DataGrid';
-export type { CellValue, DataGridProps, DataGridColumn, SortDirection } from './DataGrid.types';
+export { DataGrid } from './DataGrid.js';
+export type { CellValue, DataGridProps, DataGridColumn, SortDirection } from './DataGrid.types.js';

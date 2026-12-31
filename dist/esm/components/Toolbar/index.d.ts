@@ -1,2 +1,2 @@
-export { Toolbar, ToolButton, ToolbarSeparator } from './Toolbar';
-export type { ToolbarProps, ToolButtonProps, ToolbarSeparatorProps } from './Toolbar.types';
+export { Toolbar, ToolButton, ToolbarSeparator } from './Toolbar.js';
+export type { ToolbarProps, ToolButtonProps, ToolbarSeparatorProps } from './Toolbar.types.js';

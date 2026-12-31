@@ -8,6 +8,7 @@ const theme_1 = require("../../theme");
 const pointerDrag_1 = require("../../internal/pointerDrag");
 const DiagramCanvas_styles_1 = require("./DiagramCanvas.styles");
 const geometry_1 = require("./geometry");
+const measure_1 = require("./measure");
 const parts_1 = require("./parts");
 const MINIMAP = { width: 160, height: 110 };
 const KEY_STEP = 10;
@@ -17,22 +18,6 @@ const ARROWS = {
     ArrowUp: [0, -1],
     ArrowDown: [0, 1],
 };
-function createMeasure(family, size) {
-    const context = document.createElement('canvas').getContext('2d');
-    const cache = new Map();
-    return (text, bold = false) => {
-        if (!context)
-            return text.length * 7; // no canvas (tests): a rough width will do
-        const key = `${bold ? 'b' : 'n'}${text}`;
-        let width = cache.get(key);
-        if (width === undefined) {
-            context.font = `${bold ? 'bold ' : ''}${size} ${family}`;
-            width = context.measureText(text).width;
-            cache.set(key, width);
-        }
-        return width;
-    };
-}
 exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, edges, onNodeMove, onNodeActivate, selectedId, onSelect, zoom: zoomProp, defaultZoom = 1, onZoomChange, pan: panProp, defaultPan, onPanChange, minimap = true, className, ...rest }, ref) {
     const theme = (0, theme_1.useTheme)();
     const rootRef = (0, react_1.useRef)(null);
@@ -50,10 +35,10 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
     const zoom = zoomProp ?? internal.zoom;
     const pan = panProp ?? internal.pan ?? { x: viewport.width / 2 / zoom, y: viewport.height / 2 / zoom };
     /* ---------- measuring ---------- */
-    const { fontFamily, fontSize } = theme.typography;
+    const { typography } = theme;
     (0, react_1.useEffect)(() => {
         let alive = true;
-        const update = () => alive && setMeasure(() => createMeasure(fontFamily, fontSize.md));
+        const update = () => alive && setMeasure(() => (0, measure_1.createMeasure)(typography));
         update();
         // widths change once a web font arrives
         if (document.fonts && document.fonts.status !== 'loaded')
@@ -61,7 +46,7 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
         return () => {
             alive = false;
         };
-    }, [fontFamily, fontSize.md]);
+    }, [typography]);
     (0, react_1.useEffect)(() => {
         const root = rootRef.current;
         if (!root)
@@ -161,13 +146,13 @@ exports.DiagramCanvas = (0, react_1.forwardRef)(function DiagramCanvas({ nodes, 
             if (!root?.clientWidth || !root.clientHeight)
                 return;
             // measured here and not taken from `placed`, which is empty when a parent calls this on mount
-            const m = createMeasure(fontFamily, fontSize.md);
+            const m = (0, measure_1.createMeasure)(typography);
             const all = latest.current.bounds ?? (0, geometry_1.boundsOf)(nodes.map((n) => ({ x: n.x, y: n.y, ...(0, geometry_1.nodeSize)(n, m) })));
             if (all)
                 setView((0, geometry_1.fit)(all, root.clientWidth, root.clientHeight));
         },
         toSvg: () => (contentRef.current && latest.current.bounds ? exportSvg(contentRef.current, latest.current.bounds, theme.colors.white) : ''),
-    }), [nodes, theme, fontFamily, fontSize.md, setView]);
+    }), [nodes, theme, typography, setView]);
     /* ---------- interaction ---------- */
     const select = (id) => {
         if (id === selected)

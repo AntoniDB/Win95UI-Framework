@@ -1,2 +1,2 @@
-export { StartMenu } from './StartMenu';
-export type { StartMenuProps } from './StartMenu.types';
+export { StartMenu } from './StartMenu.js';
+export type { StartMenuProps } from './StartMenu.types.js';

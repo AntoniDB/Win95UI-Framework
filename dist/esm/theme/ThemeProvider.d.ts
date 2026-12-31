@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { Win95Theme, Win95ThemeOverride } from './theme';
+import type { Win95Theme, Win95ThemeOverride } from './theme.js';
 export declare const ThemeContext: import("react").Context<Win95Theme>;
 export interface ThemeProviderProps {
     theme?: Win95ThemeOverride;

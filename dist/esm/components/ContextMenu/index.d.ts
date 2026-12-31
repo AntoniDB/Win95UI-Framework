@@ -1,2 +1,2 @@
-export { ContextMenu } from './ContextMenu';
-export type { ContextMenuProps } from './ContextMenu.types';
+export { ContextMenu } from './ContextMenu.js';
+export type { ContextMenuProps } from './ContextMenu.types.js';
