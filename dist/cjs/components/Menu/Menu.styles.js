@@ -11,6 +11,7 @@ exports.menuClasses = {
     submenuArrow: 'w95-menu__arrow',
     separator: 'w95-menu__separator',
     submenu: 'w95-menu__submenu',
+    submenuLeft: 'w95-menu__submenu--left',
     bar: 'w95-menubar',
     barItem: 'w95-menubar__item',
     barItemOpen: 'w95-menubar__item--open',

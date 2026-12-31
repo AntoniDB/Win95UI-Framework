@@ -42,3 +42,20 @@
     inset 1px 1px 0 var(--w95-button-dark-shadow);
 }
 .w95-window__body { padding: 8px; overflow: auto; flex: 1; }
+
+.w95-window:focus { outline: none; }
+.w95-window--resizable > .w95-window__titlebar { flex-shrink: 0; }
+/* zero specificity: any position of yours wins */
+:where(.w95-window--resizable) { position: relative; }
+.w95-window__handle { position: absolute; touch-action: none; }
+.w95-window__handle--n, .w95-window__handle--s { left: 0; right: 0; height: 4px; cursor: ns-resize; }
+.w95-window__handle--e, .w95-window__handle--w { top: 0; bottom: 0; width: 4px; cursor: ew-resize; }
+.w95-window__handle--n { top: 0; }
+.w95-window__handle--s { bottom: 0; }
+.w95-window__handle--e { right: 0; }
+.w95-window__handle--w { left: 0; }
+.w95-window__handle--ne, .w95-window__handle--nw, .w95-window__handle--se, .w95-window__handle--sw { width: 10px; height: 10px; }
+.w95-window__handle--ne { top: 0; right: 0; cursor: nesw-resize; }
+.w95-window__handle--sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.w95-window__handle--nw { top: 0; left: 0; cursor: nwse-resize; }
+.w95-window__handle--se { bottom: 0; right: 0; cursor: nwse-resize; }

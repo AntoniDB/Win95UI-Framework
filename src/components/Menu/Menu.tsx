@@ -1,10 +1,20 @@
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { cx } from '../../utils';
 import { useDismiss } from '../../internal/useDismiss';
+import { useIsoLayoutEffect } from '../../internal/useIsoLayoutEffect';
 import { useMergedRef } from '../../internal/useMergedRef';
 import { menuClasses as c } from './Menu.styles';
 import type { MenuEntry, MenuProps, MenuBarProps } from './Menu.types';
+
+const NO_SHIFT = { left: false, back: 0, up: 0 };
+
+/** items of one menu level that can take focus */
+function menuItems(menu: Element | null | undefined): HTMLElement[] {
+  return Array.from(menu?.children ?? []).filter(
+    (el): el is HTMLElement => el.matches('[role="menuitem"]:not([aria-disabled="true"])')
+  );
+}
 
 function MenuItemRow({
   entry,
@@ -14,6 +24,32 @@ function MenuItemRow({
   onLeafSelect?: (id: string) => void;
 }): ReactNode {
   const [open, setOpen] = useState(false);
+  const [shift, setShift] = useState(NO_SHIFT);
+  const itemRef = useRef<HTMLLIElement>(null);
+  const submenuRef = useRef<HTMLSpanElement>(null);
+  const focusSubmenu = useRef(false);
+
+  // keep the submenu on screen: open it to the left or, without room there either, over its parent
+  useIsoLayoutEffect(() => {
+    if (!open) {
+      setShift(NO_SHIFT);
+      return;
+    }
+    const box = submenuRef.current?.getBoundingClientRect();
+    const item = itemRef.current?.getBoundingClientRect();
+    if (box && item) {
+      const overflow = Math.max(0, box.right - window.innerWidth);
+      const left = overflow > 0 && item.left >= box.width;
+      setShift({
+        left,
+        back: left ? 0 : Math.min(overflow, box.left),
+        up: Math.max(0, Math.min(box.bottom - window.innerHeight, box.top)),
+      });
+    }
+    if (focusSubmenu.current) menuItems(submenuRef.current?.firstElementChild)[0]?.focus();
+    focusSubmenu.current = false;
+  }, [open]);
+
   if (entry.separator) return <li role="separator" className={c.separator} />;
   const hasSub = !!entry.items?.length;
   const activate = () => {
@@ -25,8 +61,12 @@ function MenuItemRow({
     entry.onSelect?.();
     onLeafSelect?.(entry.id);
   };
+  /** events of a nested submenu bubble through this item: they are not for it */
+  const isOwn = (e: { target: EventTarget; currentTarget: Element }) =>
+    (e.target as Element).closest('[role="menuitem"], [role="separator"]') === e.currentTarget;
   return (
     <li
+      ref={itemRef}
       role="menuitem"
       aria-disabled={entry.disabled || undefined}
       aria-haspopup={hasSub || undefined}
@@ -34,16 +74,27 @@ function MenuItemRow({
       data-open={open || undefined}
       tabIndex={entry.disabled ? -1 : 0}
       className={cx(c.item, entry.disabled && c.itemDisabled)}
-      onClick={activate}
+      onClick={(e) => { if (isOwn(e)) activate(); }}
       onKeyDown={(e: KeyboardEvent<HTMLLIElement>) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.defaultPrevented) return;
+        if (e.key === 'ArrowLeft' && open) {
+          e.preventDefault();
+          setOpen(false);
+          itemRef.current?.focus();
+          return;
+        }
+        if (!isOwn(e)) return;
+        if (hasSub && !entry.disabled && (e.key === 'ArrowRight' || (e.key === 'Enter' && !open))) {
+          e.preventDefault();
+          if (open) menuItems(submenuRef.current?.firstElementChild)[0]?.focus();
+          else focusSubmenu.current = true;
+          setOpen(true);
+        } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           activate();
         }
-        if (hasSub && e.key === 'ArrowRight') setOpen(true);
-        if (hasSub && e.key === 'ArrowLeft') setOpen(false);
       }}
-      onMouseEnter={hasSub ? () => setOpen(true) : undefined}
+      onMouseEnter={hasSub && !entry.disabled ? () => setOpen(true) : undefined}
       onMouseLeave={hasSub ? () => setOpen(false) : undefined}
     >
       <span className={c.icon} aria-hidden="true">{entry.icon}</span>
@@ -51,7 +102,11 @@ function MenuItemRow({
       {entry.shortcut && <span className={c.shortcut}>{entry.shortcut}</span>}
       {hasSub && <span className={c.submenuArrow} aria-hidden="true">{'\u25B6'}</span>}
       {hasSub && open && (
-        <span className={c.submenu}>
+        <span
+          ref={submenuRef}
+          className={cx(c.submenu, shift.left && c.submenuLeft)}
+          style={{ marginTop: -shift.up, marginLeft: -shift.back }}
+        >
           <Menu items={entry.items ?? []} onSelect={onLeafSelect} />
         </span>
       )}
@@ -60,11 +115,26 @@ function MenuItemRow({
 }
 
 export const Menu = forwardRef<HTMLUListElement, MenuProps>(function Menu(
-  { items, onSelect, className, ...rest },
+  { items, onSelect, className, onKeyDown, ...rest },
   ref
 ) {
+  const handleKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
+    const all = menuItems(e.currentTarget);
+    if (!all.length) return;
+    const idx = all.findIndex((el) => el.contains(document.activeElement));
+    let next: number;
+    if (e.key === 'ArrowDown') next = (idx + 1) % all.length;
+    else if (e.key === 'ArrowUp') next = (Math.max(idx, 0) - 1 + all.length) % all.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = all.length - 1;
+    else return;
+    e.preventDefault();
+    all[next].focus();
+  };
   return (
-    <ul ref={ref} role="menu" className={cx(c.menu, className)} {...rest}>
+    <ul ref={ref} role="menu" className={cx(c.menu, className)} onKeyDown={handleKeyDown} {...rest}>
       {items.map((entry, i) => (
         <MenuItemRow key={entry.id || `sep-${i}`} entry={entry} onLeafSelect={onSelect} />
       ))}
@@ -79,6 +149,13 @@ export const MenuBar = forwardRef<HTMLDivElement, MenuBarProps>(function MenuBar
   const [openId, setOpenId] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const setBar = useMergedRef(ref, barRef);
+  const focusMenu = useRef(false);
+  const focusFirstItem = () =>
+    menuItems(barRef.current?.querySelector(`.${c.barPopup} > [role="menu"]`))[0]?.focus();
+  useEffect(() => {
+    if (openId !== null && focusMenu.current) focusFirstItem();
+    focusMenu.current = false;
+  }, [openId]);
   useDismiss({
     active: openId !== null,
     ref: barRef,
@@ -99,6 +176,16 @@ export const MenuBar = forwardRef<HTMLDivElement, MenuBarProps>(function MenuBar
             aria-expanded={openId === m.id}
             className={cx(c.barItem, 'w95-focusable', openId === m.id && c.barItemOpen)}
             onClick={() => setOpenId((cur) => (cur === m.id ? null : m.id))}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowDown') return;
+              e.preventDefault();
+              if (openId === m.id) {
+                focusFirstItem();
+              } else {
+                focusMenu.current = true;
+                setOpenId(m.id);
+              }
+            }}
             onMouseEnter={() => {
               if (openId !== null) setOpenId(m.id);
             }}

@@ -1,10 +1,13 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
+/** null is shown as NULL; undefined, as an empty cell */
+export type CellValue = string | number | boolean | null | undefined;
+
 export interface DataGridColumn<Row> {
   key: string;
   header: ReactNode;
   /** value used for rendering and sorting */
-  accessor: (row: Row) => string | number;
+  accessor: (row: Row) => CellValue;
   render?: (row: Row) => ReactNode;
   width?: number | string;
   sortable?: boolean;

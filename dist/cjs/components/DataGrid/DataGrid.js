@@ -4,6 +4,7 @@ exports.DataGrid = void 0;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_1 = require("react");
 const utils_1 = require("../../utils");
+const cells_1 = require("./cells");
 const DataGrid_styles_1 = require("./DataGrid.styles");
 function DataGridInner({ columns, rows, rowKey, onRowClick, selectedKey, height, className, style, ...rest }, ref) {
     const [sortKey, setSortKey] = (0, react_1.useState)(null);
@@ -14,14 +15,7 @@ function DataGridInner({ columns, rows, rowKey, onRowClick, selectedKey, height,
         const col = columns.find((col) => col.key === sortKey);
         if (!col)
             return rows;
-        const copy = [...rows];
-        copy.sort((a, b) => {
-            const va = col.accessor(a);
-            const vb = col.accessor(b);
-            const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb));
-            return sortDir === 'asc' ? cmp : -cmp;
-        });
-        return copy;
+        return (0, cells_1.sortRows)(rows, col, sortDir);
     }, [rows, columns, sortKey, sortDir]);
     const toggleSort = (key) => {
         if (sortKey === key)
@@ -44,7 +38,7 @@ function DataGridInner({ columns, rows, rowKey, onRowClick, selectedKey, height,
                                     : undefined, children: [col.header, isSorted && ((0, jsx_runtime_1.jsx)("span", { className: DataGrid_styles_1.dataGridClasses.sortMark, "aria-hidden": "true", children: sortDir === 'asc' ? '\u25B2' : '\u25BC' }))] }, col.key));
                         }) }) }), (0, jsx_runtime_1.jsx)("tbody", { children: sorted.map((row, i) => {
                         const key = rowKey(row);
-                        return ((0, jsx_runtime_1.jsx)("tr", { className: (0, utils_1.cx)(i % 2 === 1 && DataGrid_styles_1.dataGridClasses.rowAlt, selectedKey === key && DataGrid_styles_1.dataGridClasses.rowSelected), onClick: onRowClick ? () => onRowClick(row) : undefined, children: columns.map((col) => ((0, jsx_runtime_1.jsx)("td", { className: DataGrid_styles_1.dataGridClasses.td, children: col.render ? col.render(row) : col.accessor(row) }, col.key))) }, key));
+                        return ((0, jsx_runtime_1.jsx)("tr", { className: (0, utils_1.cx)(i % 2 === 1 && DataGrid_styles_1.dataGridClasses.rowAlt, selectedKey === key && DataGrid_styles_1.dataGridClasses.rowSelected), onClick: onRowClick ? () => onRowClick(row) : undefined, children: columns.map((col) => ((0, jsx_runtime_1.jsx)("td", { className: DataGrid_styles_1.dataGridClasses.td, children: (0, cells_1.renderCell)(col, row) }, col.key))) }, key));
                     }) })] }) }));
 }
 exports.DataGrid = (0, react_1.forwardRef)(DataGridInner);

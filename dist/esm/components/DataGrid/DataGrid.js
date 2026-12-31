@@ -1,6 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { forwardRef, useMemo, useState } from 'react';
 import { cx } from '../../utils.js';
+import { renderCell, sortRows } from './cells.js';
 import { dataGridClasses as c } from './DataGrid.styles.js';
 function DataGridInner({ columns, rows, rowKey, onRowClick, selectedKey, height, className, style, ...rest }, ref) {
     const [sortKey, setSortKey] = useState(null);
@@ -11,14 +12,7 @@ function DataGridInner({ columns, rows, rowKey, onRowClick, selectedKey, height,
         const col = columns.find((col) => col.key === sortKey);
         if (!col)
             return rows;
-        const copy = [...rows];
-        copy.sort((a, b) => {
-            const va = col.accessor(a);
-            const vb = col.accessor(b);
-            const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb));
-            return sortDir === 'asc' ? cmp : -cmp;
-        });
-        return copy;
+        return sortRows(rows, col, sortDir);
     }, [rows, columns, sortKey, sortDir]);
     const toggleSort = (key) => {
         if (sortKey === key)
@@ -41,7 +35,7 @@ function DataGridInner({ columns, rows, rowKey, onRowClick, selectedKey, height,
                                     : undefined, children: [col.header, isSorted && (_jsx("span", { className: c.sortMark, "aria-hidden": "true", children: sortDir === 'asc' ? '\u25B2' : '\u25BC' }))] }, col.key));
                         }) }) }), _jsx("tbody", { children: sorted.map((row, i) => {
                         const key = rowKey(row);
-                        return (_jsx("tr", { className: cx(i % 2 === 1 && c.rowAlt, selectedKey === key && c.rowSelected), onClick: onRowClick ? () => onRowClick(row) : undefined, children: columns.map((col) => (_jsx("td", { className: c.td, children: col.render ? col.render(row) : col.accessor(row) }, col.key))) }, key));
+                        return (_jsx("tr", { className: cx(i % 2 === 1 && c.rowAlt, selectedKey === key && c.rowSelected), onClick: onRowClick ? () => onRowClick(row) : undefined, children: columns.map((col) => (_jsx("td", { className: c.td, children: renderCell(col, row) }, col.key))) }, key));
                     }) })] }) }));
 }
 export const DataGrid = forwardRef(DataGridInner);
