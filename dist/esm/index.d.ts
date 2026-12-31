@@ -40,3 +40,4 @@ export * from './components/NumberField/index.js';
 export * from './components/Transition/index.js';
 export * from './components/TransferList/index.js';
 export * from './components/Autocomplete/index.js';
+export * from './components/Charts/index.js';

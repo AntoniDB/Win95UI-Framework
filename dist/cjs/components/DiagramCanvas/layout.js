@@ -4,7 +4,7 @@ exports.layoutDiagram = layoutDiagram;
 /** Automatic positions for the tables of a diagram. */
 const theme_1 = require("../../theme/theme");
 const geometry_1 = require("./geometry");
-const measure_1 = require("./measure");
+const measureText_1 = require("../../internal/measureText");
 /** room for the lines, their signs and a label */
 const GAP_X = 90;
 const GAP_Y = 36;
@@ -19,7 +19,7 @@ const SWEEPS = 8;
  * relationships apart. The same input always gives the same result.
  */
 function layoutDiagram(nodes, edges, { theme = theme_1.defaultTheme } = {}) {
-    const measure = (0, measure_1.createMeasure)(theme.typography);
+    const measure = (0, measureText_1.createMeasure)(theme.typography);
     const boxes = nodes.map((node, index) => ({ index, x: 0, y: 0, ...(0, geometry_1.nodeSize)(node, measure) }));
     const targets = references(nodes, edges);
     const alone = [];

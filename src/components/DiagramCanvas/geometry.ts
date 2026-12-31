@@ -1,4 +1,5 @@
 /** Pure geometry of DiagramCanvas, in diagram units (px at 100%). */
+import type { Measure } from '../../internal/measureText';
 import type { DiagramNode, DiagramPoint } from './DiagramCanvas.types';
 
 export const TITLE_HEIGHT = 22;
@@ -18,7 +19,7 @@ export interface Rect extends DiagramPoint {
   height: number;
 }
 
-export type Measure = (text: string, bold?: boolean) => number;
+export type { Measure };
 
 export function nodeSize(node: DiagramNode, measure: Measure): { width: number; height: number } {
   let content = measure(node.title, true) + 12;

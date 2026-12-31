@@ -245,6 +245,44 @@ It moves every table: referenced ones to the left, the ones that reference them 
 >
 ```
 
+### Charts: BarChart, LineChart, PieChart and ScatterChart
+
+The data goes as rows, as it comes from a query:
+
+```jsx
+const rows = [
+  { month: 'Jan', sales: 1200, costs: 900 },
+  { month: 'Feb', sales: 1500, costs: null },
+];
+const series = [{ key: 'sales', label: 'Sales' }, { key: 'costs', label: 'Costs' }];
+
+<BarChart title="Sales" data={rows} x="month" series={series} />
+<LineChart data={rows} x="month" series={series} area />
+<PieChart data={rows} name="month" value="sales" />
+<ScatterChart data={rows} x="costs" series={[{ key: 'sales' }]} />
+```
+
+- `BarChart`: `stacked` and `horizontal`, better for long names.
+- `LineChart`: `area` and `stacked`. The horizontal axis can be of names, numbers or dates. If the dates come as text, pass `xType="date"`. `NULL` leaves a gap, not a zero; in stacked areas it counts as zero.
+- `PieChart`: `donut`, `effect3d` and `maxSlices`: with more than 8, the smallest ones are joined in "Others". It leaves out what is not greater than zero.
+- `ScatterChart`: the horizontal axis is of numbers or dates.
+- Numbers can also come as text (`'12.50'`) or as `bigint`, as many drivers return them.
+
+They fill the width of their container, 240 px high (`height`). A `Window` with only a chart inside needs a `width`, as nothing else gives it one.
+
+In all of them, `onPointClick` tells the row, `formatValue` writes the numbers, and `colors` changes the palette. The arrow keys go through the values. Keep `data` and `series` out of the render, or in `useMemo`, so that they are not drawn again for no reason.
+
+To save one as an image:
+
+```jsx
+const chart = useRef(null);
+
+<BarChart ref={chart} data={rows} x="month" series={series} />
+<Button onClick={() => save('sales.svg', chart.current.toSvg())}>Save</Button>
+```
+
+`save` is up to your app. The default colors can be told apart with color blindness between neighbours. There are eight: with more series they start again, so it is better to split them in several charts.
+
 ### Choose by typing: Autocomplete
 
 ```jsx
@@ -404,14 +442,14 @@ Texts of the new components are in English; translate them with `labels`.
 - `TreeView`: `onContextMenu` now receives `(id, event)` instead of the native event, and children keep their expanded state when their parent is collapsed.
 - `StartMenu`: closes on an outside click. If a button of your own toggles it, pass its ref as `anchorRef`; the Start button of `Taskbar` needs nothing.
 
-## Components (41)
+## Components (45)
 
 | Category | Components |
 |----------|-----------|
 | **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, Rating, NumberField, Autocomplete, TransferList, CodeEditor |
 | **Layout** | Window, SplitPane, Tabs, GroupBox, Toolbar, StatusBar, Taskbar |
 | **Navigation** | Menu, MenuBar, ContextMenu, StartMenu, TreeView, Pagination |
-| **Data** | ListView, DataGrid, VirtualDataGrid, DiagramCanvas, LogConsole, Timeline, ImageList |
+| **Data** | ListView, DataGrid, VirtualDataGrid, DiagramCanvas, LogConsole, Timeline, ImageList, BarChart, LineChart, PieChart, ScatterChart |
 | **Feedback** | Dialog, MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor, Skeleton |
 | **Display** | Icon, Transition |
 

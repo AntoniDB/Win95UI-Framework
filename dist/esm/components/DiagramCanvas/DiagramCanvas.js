@@ -2,10 +2,11 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { cx } from '../../utils.js';
 import { useTheme } from '../../theme/index.js';
+import { exportSvg } from '../../internal/exportSvg.js';
+import { createMeasure } from '../../internal/measureText.js';
 import { startPointerDrag } from '../../internal/pointerDrag.js';
 import { diagramClasses as c } from './DiagramCanvas.styles.js';
 import { boundsOf, fit, labelPoint, nodeSize, rowCenter, zoomAt } from './geometry.js';
-import { createMeasure } from './measure.js';
 import { EdgeView, NodeView } from './parts.js';
 import { createRouter } from './router.js';
 const MINIMAP = { width: 160, height: 110 };
@@ -266,26 +267,4 @@ function Minimap({ bounds, rects, selected, visible, colors, onPan, }) {
         startPointerDrag(e, { onMove: (_dx, _dy, event) => go(event.clientX, event.clientY) });
     };
     return (_jsx("div", { className: c.minimap, "aria-hidden": "true", children: _jsxs("svg", { width: MINIMAP.width, height: MINIMAP.height, onPointerDown: onPointerDown, children: [_jsx("rect", { width: MINIMAP.width, height: MINIMAP.height, fill: colors.white }), rects.map((r) => (_jsx("rect", { ...toMap(r), fill: r.id === selected ? colors.navy : colors.gray }, r.id))), _jsx("rect", { ...toMap(visible), fill: "none", stroke: colors.black })] }) }));
-}
-function exportSvg(content, bounds, background) {
-    const margin = 16;
-    const x = Math.floor(bounds.x - margin);
-    const y = Math.floor(bounds.y - margin);
-    const width = Math.ceil(bounds.width + margin * 2);
-    const height = Math.ceil(bounds.height + margin * 2);
-    const copy = content.cloneNode(true);
-    copy.removeAttribute('transform');
-    copy.querySelectorAll('[data-screen-only]').forEach((el) => el.remove());
-    copy.querySelectorAll('[tabindex]').forEach((el) => {
-        ['class', 'role', 'tabindex', 'aria-label', 'aria-pressed'].forEach((name) => el.removeAttribute(name));
-    });
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('width', String(width));
-    svg.setAttribute('height', String(height));
-    svg.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
-    const back = document.createElementNS(ns, 'rect');
-    Object.entries({ x, y, width, height, fill: background }).forEach(([k, v]) => back.setAttribute(k, String(v)));
-    svg.append(back, copy);
-    return new XMLSerializer().serializeToString(svg);
 }

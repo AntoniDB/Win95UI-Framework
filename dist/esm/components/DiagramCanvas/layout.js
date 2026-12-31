@@ -1,7 +1,7 @@
 /** Automatic positions for the tables of a diagram. */
 import { defaultTheme } from '../../theme/theme.js';
 import { nodeSize } from './geometry.js';
-import { createMeasure } from './measure.js';
+import { createMeasure } from '../../internal/measureText.js';
 /** room for the lines, their signs and a label */
 const GAP_X = 90;
 const GAP_Y = 36;

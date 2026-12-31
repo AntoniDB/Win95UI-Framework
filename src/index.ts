@@ -43,5 +43,6 @@ export * from './components/NumberField';
 export * from './components/Transition';
 export * from './components/TransferList';
 export * from './components/Autocomplete';
+export * from './components/Charts';
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.
