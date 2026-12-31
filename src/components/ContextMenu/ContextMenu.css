@@ -1,0 +1,4 @@
+.w95-contextmenu { position: fixed; z-index: 110; }
+.w95-contextmenu .w95-menu:focus { outline: none; }
+/* taller than the screen */
+.w95-contextmenu--tall { max-height: 100vh; overflow-y: auto; }

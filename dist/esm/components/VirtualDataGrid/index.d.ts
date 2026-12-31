@@ -1,2 +1,2 @@
 export { VirtualDataGrid } from './VirtualDataGrid';
-export type { VirtualDataGridProps } from './VirtualDataGrid.types';
+export type { VirtualDataGridProps, CellState, GridCell, GridSort } from './VirtualDataGrid.types';

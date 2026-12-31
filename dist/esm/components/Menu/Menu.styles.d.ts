@@ -8,6 +8,7 @@ export declare const menuClasses: {
     readonly submenuArrow: "w95-menu__arrow";
     readonly separator: "w95-menu__separator";
     readonly submenu: "w95-menu__submenu";
+    readonly submenuLeft: "w95-menu__submenu--left";
     readonly bar: "w95-menubar";
     readonly barItem: "w95-menubar__item";
     readonly barItemOpen: "w95-menubar__item--open";

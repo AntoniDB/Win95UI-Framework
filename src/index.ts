@@ -32,5 +32,7 @@ export * from './components/SplitPane';
 export * from './components/Dialog';
 export * from './components/Toolbar';
 export * from './components/LogConsole';
+export * from './components/ContextMenu';
+export * from './components/DiagramCanvas';
 // CodeEditor is not exported here on purpose: it needs CodeMirror, an optional
 // peer dependency. It has its own entry point, 'win95ui/code-editor'.

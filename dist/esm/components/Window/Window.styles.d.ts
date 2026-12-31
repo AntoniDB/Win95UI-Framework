@@ -7,4 +7,6 @@ export declare const windowClasses: {
     readonly controls: "w95-window__controls";
     readonly controlBtn: "w95-window__control";
     readonly body: "w95-window__body";
+    readonly resizable: "w95-window--resizable";
+    readonly handle: "w95-window__handle";
 };

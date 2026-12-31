@@ -28,6 +28,8 @@
     inset 1px 1px 0 var(--w95-button-dark-shadow);
 }
 .w95-datagrid__td { padding: 2px 8px; white-space: nowrap; }
+.w95-datagrid__null { color: var(--w95-gray); font-style: italic; }
+.w95-datagrid__row--selected .w95-datagrid__null { color: inherit; }
 .w95-datagrid__row--alt { background: #EFEFEF; }
 .w95-datagrid__row--selected td { background: var(--w95-highlight); color: var(--w95-highlight-text); }
 .w95-datagrid__sortmark { margin-left: 4px; font-size: 9px; }

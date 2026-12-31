@@ -1,2 +1,2 @@
 export { Window } from './Window';
-export type { WindowProps } from './Window.types';
+export type { WindowProps, WindowPosition, WindowSize } from './Window.types';

@@ -70,6 +70,42 @@ function FileList() {
 
 Optional props: `rowHeight` (default `22`) and `overscan`, the extra rows rendered above and below the visible area (default `8`). Click a column header, or press Enter/Space on it, to sort.
 
+#### Editing
+
+The grid never changes `rows`: it reports what the user did and you apply it. Values arrive as text, or `null` for NULL.
+
+```jsx
+<VirtualDataGrid
+  columns={columns}
+  rows={rows}
+  rowKey={(row) => row.id}
+  height={400}
+  selectedCell={cell}
+  onCellSelect={setCell}
+  editable={(row, colKey) => colKey !== 'id'}
+  onCellEdit={(row, colKey, value) => update(row.id, colKey, value)}
+  cellState={(row, colKey) => changes[row.id]?.[colKey]} // 'modified' | 'added' | 'deleted'
+  resizableColumns
+  onColumnResize={(colKey, width) => saveWidth(colKey, width)}
+  sort={sort}
+  onSortChange={setSort}
+  onEndReached={loadMore}
+  onCellContextMenu={(row, colKey, e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}
+/>
+```
+
+| Keys | |
+|------|---|
+| Arrows, Home/End, PageUp/PageDown, Ctrl+Home/End | Move the active cell |
+| F2, Enter, double click, or just typing | Edit |
+| Enter / Tab | Save and go down / to the next cell |
+| Escape | Discard |
+| Ctrl+0 | Set NULL (leaving the text empty saves `''`) |
+
+- With `sort`, the grid shows the order but does not sort: pass `rows` already sorted (`ORDER BY`). Without it, it sorts by itself.
+- `onEndReached` is called once per number of rows, `endReachedThreshold` rows (default `20`) before the last one.
+- An `accessor` can return `null`, shown as *NULL*, or `undefined`, shown empty.
+
 ### Resizable panes: SplitPane
 
 Each child is a pane; nest them to mix directions. `sizes` are percentages that add up to 100 (so they can be saved and restored), `minSizes` are pixels. Dividers move with the mouse and the arrow keys; with `collapsible`, dragging past the minimum, double click or Enter collapses a pane to `0`.
@@ -120,19 +156,75 @@ const extensions = [sql(), autocompletion()];
 <CodeEditor value={query} onChange={setQuery} extensions={extensions} height={300} />
 ```
 
+### Right click: ContextMenu
+
+Takes the same `items` as `Menu`, and stays on screen.
+
+```jsx
+<ContextMenu open={!!menu} x={menu?.x ?? 0} y={menu?.y ?? 0} items={items} onSelect={run} onClose={() => setMenu(null)} />
+```
+
+### Tables and relationships: DiagramCanvas
+
+```jsx
+const diagram = useRef(null);
+
+<DiagramCanvas
+  ref={diagram}
+  nodes={[
+    { id: 'users', x: 40, y: 40, title: 'users', rows: [{ id: 'id', label: 'id', type: 'int', pk: true }] },
+    { id: 'orders', x: 360, y: 90, title: 'orders', rows: [{ id: 'uid', label: 'user_id', type: 'int', fk: true }] },
+  ]}
+  edges={[{ id: 'fk', from: 'orders', fromRow: 'uid', to: 'users', toRow: 'id' }]}
+  onNodeMove={(id, x, y) => savePosition(id, x, y)}
+  onNodeActivate={openTable}
+/>
+
+diagram.current.fitView();
+diagram.current.toSvg(); // standalone SVG document, as a string
+```
+
+- `from` is the side of the foreign key (∞) and `to` the referenced table (1).
+- Drag the background or use the wheel to pan; Ctrl+wheel or pinch to zoom.
+- `onNodeMove` is called when the node is dropped. When you update `nodes`, keep the objects that did not change.
+- `zoom`, `pan` and `selectedId` can be controlled, with `onZoomChange`, `onPanChange` and `onSelect`.
+
+### Several windows: Window
+
+`position` places a window inside its closest positioned ancestor. `onFocus` is called when it is pressed anywhere, to bring it to the front:
+
+```jsx
+<Window
+  title="Data"
+  resizable
+  position={position}
+  onPositionChange={setPosition}
+  size={size}
+  onSizeChange={setSize}
+  onFocus={() => bringToFront('data')}
+  active={front === 'data'}
+  style={{ zIndex: order.indexOf('data') }}
+>
+```
+
+## Upgrading from 0.3
+
+- `DataGrid` and `VirtualDataGrid` show `null` as *NULL*, and sort empty values last in both directions.
+- TypeScript: `accessor` can now return `null`, `undefined` or a boolean, which only matters if you call it yourself.
+
 ## Upgrading from 0.2
 
 - `TreeView`: `onContextMenu` now receives `(id, event)` instead of the native event, and children keep their expanded state when their parent is collapsed.
 - `StartMenu`: closes on an outside click. If a button of your own toggles it, pass its ref as `anchorRef`; the Start button of `Taskbar` needs nothing.
 
-## Components (30)
+## Components (32)
 
 | Category | Components |
 |----------|-----------|
 | **Inputs** | Button, TextField, Checkbox, Radio, Select, Slider, Switch, CodeEditor |
 | **Layout** | Window, SplitPane, Tabs, GroupBox, Toolbar, StatusBar, Taskbar |
-| **Navigation** | Menu, MenuBar, StartMenu, TreeView |
-| **Data** | ListView, DataGrid, VirtualDataGrid, LogConsole |
+| **Navigation** | Menu, MenuBar, ContextMenu, StartMenu, TreeView |
+| **Data** | ListView, DataGrid, VirtualDataGrid, DiagramCanvas, LogConsole |
 | **Feedback** | Dialog, MessageBox, ProgressBar, Tooltip, Badge, HourglassCursor |
 | **Display** | Icon |
 

@@ -7,4 +7,6 @@ export const windowClasses = {
   controls: 'w95-window__controls',
   controlBtn: 'w95-window__control',
   body: 'w95-window__body',
+  resizable: 'w95-window--resizable',
+  handle: 'w95-window__handle',
 } as const;

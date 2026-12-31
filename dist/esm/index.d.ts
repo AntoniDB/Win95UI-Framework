@@ -29,3 +29,5 @@ export * from './components/SplitPane';
 export * from './components/Dialog';
 export * from './components/Toolbar';
 export * from './components/LogConsole';
+export * from './components/ContextMenu';
+export * from './components/DiagramCanvas';

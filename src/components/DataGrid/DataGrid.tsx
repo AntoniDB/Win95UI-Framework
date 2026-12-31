@@ -1,6 +1,7 @@
 import { forwardRef, useMemo, useState } from 'react';
 import type { ForwardedRef, ReactElement } from 'react';
 import { cx } from '../../utils';
+import { renderCell, sortRows } from './cells';
 import { dataGridClasses as c } from './DataGrid.styles';
 import type { DataGridProps, SortDirection } from './DataGrid.types';
 
@@ -15,14 +16,7 @@ function DataGridInner<Row>(
     if (!sortKey) return rows;
     const col = columns.find((col) => col.key === sortKey);
     if (!col) return rows;
-    const copy = [...rows];
-    copy.sort((a, b) => {
-      const va = col.accessor(a);
-      const vb = col.accessor(b);
-      const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb));
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-    return copy;
+    return sortRows(rows, col, sortDir);
   }, [rows, columns, sortKey, sortDir]);
 
   const toggleSort = (key: string) => {
@@ -83,7 +77,7 @@ function DataGridInner<Row>(
               >
                 {columns.map((col) => (
                   <td key={col.key} className={c.td}>
-                    {col.render ? col.render(row) : col.accessor(row)}
+                    {renderCell(col, row)}
                   </td>
                 ))}
               </tr>
